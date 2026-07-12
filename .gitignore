@@ -28,3 +28,38 @@ Homestead.json
 .env.production
 .phpactor.json
 auth.json
+
+# techread / Laravel
+techread/.phpunit.cache
+techread/node_modules/
+techread/public/build/
+techread/public/fonts-manifest.dev.json
+techread/public/hot
+techread/public/storage
+techread/storage/*.key
+techread/storage/pail
+techread/vendor/
+techread/.env
+techread/.env.backup
+techread/.env.production
+techread/.phpactor.json
+techread/.phpunit.result.cache
+techread/Homestead.json
+techread/Homestead.yaml
+techread/npm-debug.log
+techread/yarn-error.log
+techread/auth.json
+
+# IDE
+techread/.fleet/
+techread/.idea/
+techread/.nova/
+techread/.vscode/
+techread/.zed/
+
+# document
+document.md
+table.md
+task.md
+articleseeder.md
+memo.md

@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserArticleFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class UserArticle extends Model
+{
+    /** @use HasFactory<UserArticleFactory> */
+    use HasFactory;
+
+    protected $table = 't_user_articles';
+
+    protected $fillable = [
+        'user_id',
+        'article_id',
+        'memo',
+        'is_favorite',
+        'status',
+        'read_status',
+        'decided_at',
+        'read_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_favorite' => 'boolean',
+            'decided_at' => 'datetime',
+            'read_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function article(): BelongsTo
+    {
+        return $this->belongsTo(Article::class, 'article_id');
+    }
+}

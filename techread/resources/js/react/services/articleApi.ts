@@ -1,0 +1,70 @@
+import { apiClient } from "./apiClient";
+
+export type ArticleStatus = "unselected" | "accepted" | "pending" | "rejected";
+
+export type ArticleSource = {
+    id: number;
+    name: string;
+};
+
+export type Category = {
+    id: number;
+    name: string;
+};
+
+export type Article = {
+    id: number;
+    title: string;
+    summary: string | null;
+    url: string;
+    published_at: string | null;
+    fetched_at: string;
+    source: ArticleSource | null;
+    categories: Category[];
+    user_status: ArticleStatus;
+    memo: string | null;
+};
+
+export type PaginationLink = {
+    url: string | null;
+    label: string;
+    active: boolean;
+};
+
+export type PaginatedResponse<T> = {
+    data: T[];
+    links: {
+        first: string | null;
+        last: string | null;
+        prev: string | null;
+        next: string | null;
+    };
+    meta: {
+        current_page: number;
+        from: number | null;
+        last_page: number;
+        links: PaginationLink[];
+        path: string;
+        per_page: number;
+        to: number | null;
+        total: number;
+    };
+};
+
+export type ArticleListParams = {
+    keyword?: string;
+    category_id?: string;
+    status?: ArticleStatus | "";
+    page?: number;
+};
+
+export async function fetchArticles(
+    params: ArticleListParams = {}
+): Promise<PaginatedResponse<Article>> {
+    const response = await apiClient.get<PaginatedResponse<Article>>('/articles', {
+        params,
+    });
+    return response.data;
+}
+
+

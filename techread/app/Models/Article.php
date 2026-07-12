@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ArticleFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Article extends Model
+{
+    /** @use HasFactory<ArticleFactory> */
+    use HasFactory;
+
+    protected $table = 't_articles';
+
+    protected $fillable = [
+        'source_id',
+        'title',
+        'summary',
+        'url',
+        'published_at',
+        'fetched_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'published_at' => 'datetime',
+            'fetched_at' => 'datetime',
+        ];
+    }
+
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(ArticleSource::class, 'source_id');
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Category::class,
+            'rel_article_categories',
+            'article_id',
+            'category_id'
+        )->withPivot('created_at');
+    }
+
+    public function userArticles(): HasMany
+    {
+        return $this->hasMany(UserArticle::class, 'article_id');
+    }
+}
