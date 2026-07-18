@@ -7,6 +7,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+/**
+ * 記事詳細画面から送信されるユーザー別状態更新を検証するRequest。
+ *
+ * statusだけ更新、memoだけ更新のどちらも許可するため、項目単位で任意入力にしている。
+ */
 class ArticleUserStateRequest extends FormRequest
 {
     /**
@@ -14,6 +19,7 @@ class ArticleUserStateRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        // ユーザーごとの状態更新なので、未ログインユーザーからの更新は許可しない
         return $this->user() !== null;
     }
 
@@ -36,6 +42,7 @@ class ArticleUserStateRequest extends FormRequest
 
     public function withValidator(Validator $validator): void
     {
+        // PATCHで空リクエストを受けると何も変更されないため、最低1項目は必須にする
         $validator->after(function (Validator $validator) {
             if (! $this->hasAny(['status', 'memo'])) {
                 $validator->errors()->add(

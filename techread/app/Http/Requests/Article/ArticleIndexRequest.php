@@ -6,6 +6,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * 記事一覧APIの検索条件を検証するRequest。
+ *
+ * Controllerにバリデーションを置かず、URLクエリとして受け取れる値をここで制限する。
+ */
 class ArticleIndexRequest extends FormRequest
 {
     /**
@@ -13,6 +18,7 @@ class ArticleIndexRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        // 記事一覧はログインユーザーごとの状態を含むため、認証済みユーザーだけ許可する
         return $this->user() !== null;
     }
 
@@ -26,6 +32,7 @@ class ArticleIndexRequest extends FormRequest
         return [
             'keyword' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer', 'exists:m_categories,id'],
+            // MVPでは画面に出していないが、APIとしては今後のステータス絞り込みに備える
             'status' => [
                 'nullable',
                 Rule::in(['unselected', 'accepted', 'pending', 'rejected']),

@@ -12,6 +12,7 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
+        // MVPのカテゴリ絞り込みで使う代表的な技術カテゴリを登録する
         $categoryNames = [
             'PHP',
             'Laravel',
@@ -26,6 +27,7 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categoryNames as $name) {
+            // Seeder再実行時にカテゴリが重複しないよう名前をキーにする
             Category::updateOrCreate(['name' => $name]);
         }
     }

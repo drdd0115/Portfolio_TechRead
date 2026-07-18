@@ -19,6 +19,7 @@ class UserArticleFactory extends Factory
      */
     public function definition(): array
     {
+        // ユーザー別状態の分岐をテストで扱いやすいよう、実際のstatus候補から生成する
         $status = fake()->randomElement([
             'unselected',
             'accepted',
@@ -29,6 +30,7 @@ class UserArticleFactory extends Factory
         return [
             'user_id' => User::factory(),
             'article_id' => Article::factory(),
+            // 未判断の記事は意思決定メモを持たない状態に寄せる
             'memo' => $status === 'unselected' ? null : fake()->sentence(),
             'is_favorite' => fake()->boolean(20),
             'status' => $status,

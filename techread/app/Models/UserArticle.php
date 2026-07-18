@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * ユーザーごとの記事状態を表すModel。
+ *
+ * 記事自体は全ユーザー共通で保持し、ステータスやメモはこのテーブルで個別管理する。
+ */
 class UserArticle extends Model
 {
     /** @use HasFactory<UserArticleFactory> */

@@ -1,25 +1,30 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
+import AppLayout from "./components/AppLayout";
+import ArticleDetailPage from "./pages/ArticleDetailPage";
 import ArticleListPage from "./pages/ArticleListPage";
 
-function HomePage() {
-    return <h1>TechFeed Home</h1>;
-}
-
-function ArticleDetailPage() {
-    return <h1>記事詳細</h1>
-}
-
+/**
+ * React側の画面ルーティングを定義する。
+ */
 export default function App() {
     return (
         <>
-            <nav>
-                <Link to="/">ホーム</Link> | <Link to="/articles">記事一覧</Link>
-            </nav>
-
             <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/articles" element={<ArticleListPage />} />
-                <Route path="/articles/:id" element={<ArticleDetailPage />} />
+                {/* ルートアクセス時はMVPのメイン画面である記事一覧へ誘導する */}
+                <Route path="/" element={<Navigate to="/articles" replace />} />
+
+                <Route path="/articles"
+                    element={
+                        <AppLayout>
+                            <ArticleListPage />
+                        </AppLayout>
+                    } />
+                <Route path="/articles/:id"
+                    element={
+                        <AppLayout>
+                            <ArticleDetailPage />
+                        </AppLayout>
+                    } />
             </Routes>
         </>
     );

@@ -5,10 +5,16 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * 記事APIのレスポンス形式をフロントエンド向けに整えるResource。
+ *
+ * DB構造をそのまま返さず、画面で必要な取得元・カテゴリ・ユーザー別状態をまとめる。
+ */
 class ArticleResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        // Action側でログインユーザーに絞ったuserArticlesを読み込んでいる前提で先頭を使う
         $userArticle = $this->userArticles->first();
 
         return [
@@ -26,6 +32,7 @@ class ArticleResource extends JsonResource
                 'id' => $category->id,
                 'name' => $category->name,
             ])->values(),
+            // 状態レコードがまだない記事は、画面上では未判断として扱う
             'user_status' => $userArticle?->status ?? 'unselected',
             'memo' => $userArticle?->memo,
         ];

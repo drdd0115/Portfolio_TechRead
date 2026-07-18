@@ -1,16 +1,18 @@
-<x-layouts::auth :title="__('Register')">
+<x-layouts::auth :title="__('新規登録')">
     <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
+        {{-- 新規登録でもログイン画面と同じ認証レイアウトを使い、画面の一貫性を保つ --}}
+        <x-auth-header :title="__('新規登録')" :description="__('アカウントを作成して技術記事の管理を始めましょう')" />
 
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
             @csrf
+            {{-- Laravelの認証処理が期待するname/email/passwordの項目名に合わせる --}}
             <!-- Name -->
             <flux:input
                 name="name"
-                :label="__('Name')"
+                :label="__('ユーザ名')"
                 :value="old('name')"
                 type="text"
                 required
@@ -22,7 +24,7 @@
             <!-- Email Address -->
             <flux:input
                 name="email"
-                :label="__('Email address')"
+                :label="__('メールアドレス')"
                 :value="old('email')"
                 type="email"
                 required
@@ -33,7 +35,7 @@
             <!-- Password -->
             <flux:input
                 name="password"
-                :label="__('Password')"
+                :label="__('パスワード')"
                 type="password"
                 required
                 autocomplete="new-password"
@@ -45,7 +47,7 @@
             <!-- Confirm Password -->
             <flux:input
                 name="password_confirmation"
-                :label="__('Confirm password')"
+                :label="__('パスワード（確認）')"
                 type="password"
                 required
                 autocomplete="new-password"
@@ -56,14 +58,14 @@
 
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
+                    {{ __('アカウント作成') }}
                 </flux:button>
             </div>
         </form>
 
         <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
+            <span>{{ __('すでにアカウントをお持ちの方は') }}</span>
+            <flux:link :href="route('login')" wire:navigate>{{ __('ログイン') }}</flux:link>
         </div>
     </div>
 </x-layouts::auth>

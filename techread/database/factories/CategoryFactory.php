@@ -18,6 +18,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
+            // カテゴリ絞り込みテストで扱いやすい技術カテゴリ名を生成する
             'name' => fake()->unique()->randomElement([
                 'PHP',
                 'Laravel',

@@ -18,6 +18,7 @@ class UpdateArticleUserStateAction
 
     public function handle(Article $article, User $user, array $validated): Article
     {
+        // 初めて状態を保存する記事でも、以降は同じレコードを更新できるように作成しておく
         $userArticle = UserArticle::firstOrCreate(
             [
                 'user_id' => $user->id,
@@ -32,6 +33,7 @@ class UpdateArticleUserStateAction
 
         $updates = [];
 
+        // statusだけ更新する場合に、既存memoを上書きしないよう送信項目だけ反映する
         if (array_key_exists('status', $validated)) {
             $status = $validated['status'];
 
@@ -39,12 +41,14 @@ class UpdateArticleUserStateAction
             $updates['decided_at'] = $status === 'unselected' ? null : now();
         }
 
+        // memoだけ更新する場合に、既存statusを維持できるよう送信項目だけ反映する
         if (array_key_exists('memo', $validated)) {
             $updates['memo'] = $validated['memo'];
         }
 
         $userArticle->update($updates);
 
+        // 更新後のレスポンスでも画面表示に必要な関連情報を揃えて返す
         return $article->load([
             'source',
             'categories',

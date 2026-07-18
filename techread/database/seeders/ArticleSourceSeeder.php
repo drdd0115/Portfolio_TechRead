@@ -12,6 +12,7 @@ class ArticleSourceSeeder extends Seeder
      */
     public function run(): void
     {
+        // MVPで初期表示に使う代表的な技術記事サイトを登録する
         $sources = [
             [
                 'name' => 'Qiita',
@@ -24,6 +25,7 @@ class ArticleSourceSeeder extends Seeder
         ];
 
         foreach ($sources as $source) {
+            // Seederを複数回実行しても同じ取得元が重複しないようにする
             ArticleSource::updateOrCreate(
                 ['name' => $source['name']],
                 ['base_url' => $source['base_url']]

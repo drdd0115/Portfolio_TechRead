@@ -5,6 +5,9 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * カテゴリAPIのレスポンス形式を定義するResource。
+ */
 class CategoryResource extends JsonResource
 {
     /**

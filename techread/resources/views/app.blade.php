@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- ReactからLaravelのAPIへPOST/PATCHするためにCSRFトークンを渡す --}}
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>TechFeed</title>
+    <title>TechRead</title>
 
     @viteReactRefresh
     @vite([
@@ -13,7 +14,7 @@
     ])
 </head>
 <body>
+    {{-- 認証後のMVP画面はReact側で描画する --}}
     <div id="app"></div>
 </body>
 </html>
-

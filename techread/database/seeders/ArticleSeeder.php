@@ -11,6 +11,7 @@ class ArticleSeeder extends Seeder
 {
     public function run(): void
     {
+        // 先に投入済みの取得元・カテゴリを使って、表示確認用の記事を作成する
         $qiita = ArticleSource::query()->where('name', 'Qiita')->first();
         $zenn = ArticleSource::query()->where('name', 'Zenn')->first();
 
@@ -55,6 +56,7 @@ class ArticleSeeder extends Seeder
             $categoryIds = array_values(array_filter($articleData['categories']));
             unset($articleData['categories']);
 
+            // URLをキーにして再実行時の重複を防ぎ、カテゴリ紐づけも最新化する
             $article = Article::updateOrCreate(
                 ['url' => $articleData['url']],
                 $articleData + ['fetched_at' => now()]

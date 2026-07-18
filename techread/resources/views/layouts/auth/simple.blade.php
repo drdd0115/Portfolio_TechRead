@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
-        <div class="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div class="flex w-full max-w-sm flex-col gap-2">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
-                    <span class="flex h-9 w-9 mb-1 items-center justify-center rounded-md">
-                        <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
-                    </span>
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
-                </a>
-                <div class="flex flex-col gap-6">
+    <body class="min-h-screen bg-[#F5F5F7] antialiased">
+        {{-- 認証画面は中央寄せのカードとして統一し、ログイン・登録・再設定で同じ見た目を使う --}}
+        <div class="flex min-h-svh flex-col items-center justify-center px-4 py-12">
+            <div class="w-full max-w-md">
+                <div class="mb-10 text-center">
+                    <a href="{{ route('home') }}" class="inline-block" wire:navigate>
+                        <h1 class="text-3xl font-semibold text-[#1D1D1F]">TechRead</h1>
+                        <p class="mt-2 text-sm text-[#6E6E73]">技術情報を効率的に収集・管理</p>
+                    </a>
+                </div>
+
+                {{-- 各認証ページ固有のフォームはslotで差し込む --}}
+                <div class="rounded-lg border border-[#E5E5E7] bg-white p-8 shadow-sm">
                     {{ $slot }}
                 </div>
             </div>

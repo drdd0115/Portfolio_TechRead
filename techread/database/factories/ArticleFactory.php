@@ -19,6 +19,7 @@ class ArticleFactory extends Factory
     public function definition(): array
     {
         return [
+            // source_id未指定のテストでも記事を単独で作れるよう取得元も生成する
             'source_id' => ArticleSource::factory(),
             'title' => fake()->sentence(8),
             'summary' => fake()->paragraph(),

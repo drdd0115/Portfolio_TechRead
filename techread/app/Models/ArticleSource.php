@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * 記事の取得元サイトを表すModel。
+ */
 class ArticleSource extends Model
 {
     /** @use HasFactory<ArticleSourceFactory> */

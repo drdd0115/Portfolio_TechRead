@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * 取得した技術記事を表すModel。
+ *
+ * 記事本体は取得元・カテゴリ・ユーザー別状態と関連して画面に表示される。
+ */
 class Article extends Model
 {
     /** @use HasFactory<ArticleFactory> */
@@ -40,6 +45,7 @@ class Article extends Model
 
     public function categories(): BelongsToMany
     {
+        // 記事とカテゴリは多対多のため、中間テーブルを明示して紐づける
         return $this->belongsToMany(
             Category::class,
             'rel_article_categories',
@@ -50,6 +56,7 @@ class Article extends Model
 
     public function userArticles(): HasMany
     {
+        // ステータスやメモは記事本体ではなく、ユーザーごとの状態として管理する
         return $this->hasMany(UserArticle::class, 'article_id');
     }
 }

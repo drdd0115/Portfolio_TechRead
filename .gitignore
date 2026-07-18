@@ -58,8 +58,5 @@ techread/.vscode/
 techread/.zed/
 
 # document
-document.md
-table.md
-task.md
-articleseeder.md
-memo.md
+*.md
+!README.md

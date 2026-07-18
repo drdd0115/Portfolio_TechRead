@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * 記事に付与するカテゴリを表すModel。
+ */
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
@@ -20,6 +23,7 @@ class Category extends Model
 
     public function articles(): BelongsToMany
     {
+        // カテゴリから記事一覧を参照できるよう、記事側と同じ中間テーブルを使う
         return $this->belongsToMany(
             Article::class,
             'rel_article_categories',
