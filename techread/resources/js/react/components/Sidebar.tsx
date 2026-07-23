@@ -31,11 +31,12 @@ export default function Sidebar({ isMobileMenuOpen, onCloseMobileMenu }: Sidebar
                     className="fixed inset-0 z-40 bg-black/30 md:hidden"
                     onClick={onCloseMobileMenu} />
             )}
+
             <aside className={[
-                "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-[#E5E5E7] bg-white transition-transform duration-200 md:static md:translate-x-0",
+                "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-[#E5E7EB] bg-white transition-transform duration-200 md:static md:translate-x-0",
                 isMobileMenuOpen ? "translate-x-0" : "-translate-x-full",
                 ].join(" ")}>
-                <div className="flex items-center justify-between border-b border-[#E5E5E7] px-6 py-5">
+                <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-5">
                     <div>
                         <h1 className="text-xl font-semibold text-[#1D1D1F]">TechRead</h1>
                         <p className="mt-1 text-xs text-[#6E6E73]">技術情報収集</p>
@@ -63,7 +64,7 @@ export default function Sidebar({ isMobileMenuOpen, onCloseMobileMenu }: Sidebar
                                             disabled
                                             className="flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-4 py-3 text-sm text-[#C7C7CC]"
                                         >
-                                            <Icon className="h-4 w-4" />
+                                            <Icon className="h-5 w-5" />
                                             <span>{item.label}</span>
                                         </button>
                                     </li>
@@ -76,7 +77,7 @@ export default function Sidebar({ isMobileMenuOpen, onCloseMobileMenu }: Sidebar
                                         onClick={onCloseMobileMenu}
                                         className={["flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition-colors",
                                         isActive ? "bg-[#505081] text-white" : "text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]",].join(" ")} >
-                                        <Icon className="h-4 w-4" />
+                                        <Icon className="h-5 w-5" />
                                         <span>{item.label}</span>
                                     </Link>
                                 </li>
@@ -85,11 +86,11 @@ export default function Sidebar({ isMobileMenuOpen, onCloseMobileMenu }: Sidebar
                     </ul>
                 </nav>
 
-                <div className="border-t border-[#E5E5E7] p-4">
+                <div className="border-t border-[#E5E7EB] p-4">
                     <form method="POST" action="/logout">
                         <input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") ?? ""} />
                         <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-[#6E6E73] transition-colors hover:bg-[#F5F5F7] hover:text-[#1D1D1F]">
-                            <LogOut className="h-4 w-4" />
+                            <LogOut className="h-5 w-5" />
                             <span>ログアウト</span>
                         </button>
                     </form>

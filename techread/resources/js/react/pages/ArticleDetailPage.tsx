@@ -110,8 +110,8 @@ export default function ArticleDetailPage() {
                     </div>
                 </header>
 
-                <main className="mx-auto max-w-4xl space-y-5 px-4 py-5 md:px-8 md:py-8">
-                    <article className="rounded-lg border border-[#E5E5E7] bg-white p-4 md:p-6 shadow-sm">
+                <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 md:px-8 md:py-10">
+                    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
                         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[#6E6E73]">
                             <span>{article.source?.name ?? "不明"}</span>
 
@@ -133,14 +133,16 @@ export default function ArticleDetailPage() {
                         </div>
 
                         <div className="mb-3 flex items-start justify-between gap-4">
-                            <h1 className="text-2xl font-semibold leading-8 text-[#1D1D1F]">
+                            <h1 className="min-w-0 flex-1 text-2xl font-semibold leading-snug text-[#1D1D1F]">
                                 {article.title}
                             </h1>
-                            <ArticleStatusBadge status={article.user_status} />
+                            <div className="shrink-0">
+                                <ArticleStatusBadge status={article.user_status} />
+                            </div>
                         </div>
 
                         {article.summary && (
-                            <p className="mb-4 text-sm leading-6 text-[#6E6E73]">
+                            <p className="mb-6 text-base leading-7 text-[#6E6E73]">
                                 {article.summary}
                             </p>
                         )}
@@ -154,8 +156,8 @@ export default function ArticleDetailPage() {
                         </a>
                     </article>
 
-                    <section className="rounded-lg border border-[#E5E5E7] bg-white p-4 shadow-sm md:p-6">
-                        <h2 className="mb-5 text-lg font-semibold text-[#1D1D1F]">意思決定</h2>
+                    <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
+                        <h2 className="mb-6 text-xl font-semibold leading-snug text-[#1D1D1F]">意思決定</h2>
 
                         <div className="space-y-5">
                             <div>
@@ -168,8 +170,10 @@ export default function ArticleDetailPage() {
                                             key={option.value}
                                             onClick={() => setStatus(option.value as ArticleStatus)}
                                             className={[
-                                                "rounded-lg border px-4 py-2.5 text-sm transition-colors",
-                                                status === option.value ? "border-[#505081] bg-[#505081] text-white shadow-sm" : "border-[#D2D2D7] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-white",
+                                                "h-12 rounded-lg border px-4 text-base transition-colors",
+                                                status === option.value
+                                                    ? "border-[#505081] bg-[#505081] text-white shadow-sm"
+                                                    : "border-[#E5E7EB] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-white",
                                             ].join(" ")}
                                         >
                                             {option.label}
@@ -187,7 +191,7 @@ export default function ArticleDetailPage() {
                                     onChange={(event) => setMemo(event.target.value)}
                                     rows={6}
                                     placeholder="例：Server Componentsの実装パターンが参考になる。次のプロジェクトで試したい。"
-                                    className="w-full rounded-lg border border-[#D2D2D7] bg-[#F5F5F7] px-4 py-3 text-sm text-[#1D1D1F] placeholder-[#86868B] focus:border-[#505081] focus:outline-none focus:ring-0" />
+                                    className="w-full rounded-lg border border-[#E5E7EB] bg-[#F5F5F7] px-4 py-3 text-base leading-7 text-[#1D1D1F] placeholder-[#86868B] focus:border-[#505081] focus:outline-none focus:ring-0" />
                             </label>
 
                             <div className="flex items-center gap-3">
@@ -195,11 +199,11 @@ export default function ArticleDetailPage() {
                                     type="button"
                                     onClick={handleSave}
                                     disabled={mutation.isPending}
-                                    className="flex-1 rounded-lg bg-[#505081] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#272757] disabled:cursor-not-allowed disabled:opacity-60">
+                                    className="h-12 flex-1 rounded-lg bg-[#505081] px-6 text-base font-medium text-white shadow-sm transition-colors hover:bg-[#272757] disabled:cursor-not-allowed disabled:opacity-60">
                                         {mutation.isPending ? "保存中..." : "保存する"}
                                 </button>
 
-                                <Link to="/articles" className="rounded-lg border border-[#D2D2D7] bg-white px-4 py-2.5 text-sm text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]">
+                                <Link to="/articles" className="flex h-12 items-center rounded-lg border border-[#E5E7EB] bg-white px-6 text-base text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]">
                                     キャンセル
                                 </Link>
                             </div>

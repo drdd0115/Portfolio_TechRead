@@ -6,7 +6,7 @@
     <body class="min-h-screen bg-[#F5F5F7] antialiased">
         {{-- 認証画面は中央寄せのカードとして統一し、ログイン・登録・再設定で同じ見た目を使う --}}
         <div class="flex min-h-svh flex-col items-center justify-center px-4 py-12">
-            <div class="w-full max-w-md">
+            <div class="w-full max-w-lg">
                 <div class="mb-10 text-center">
                     <a href="{{ route('home') }}" class="inline-block" wire:navigate>
                         <h1 class="text-3xl font-semibold text-[#1D1D1F]">TechRead</h1>
@@ -15,7 +15,7 @@
                 </div>
 
                 {{-- 各認証ページ固有のフォームはslotで差し込む --}}
-                <div class="rounded-lg border border-[#E5E5E7] bg-white p-8 shadow-sm">
+                <div class="rounded-xl border border-[#E5E7EB] bg-white p-8 shadow-sm sm:p-10">
                     {{ $slot }}
                 </div>
             </div>

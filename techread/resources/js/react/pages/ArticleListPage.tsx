@@ -120,9 +120,9 @@ export default function ArticleListPage() {
                 </div>
             )}
             <div className="w-full">
-                <div className="mx-auto max-w-7xl px-4 py-5 md:px-8 md:py-8">
+                <div className="mx-auto max-w-[1200px] px-4 py-6 md:px-6 md:py-10">
                     <div className="mb-8 space-y-4">
-                        <form onSubmit={(event) => { event.preventDefault();  actions.applySearch(); }} className="flex flex-col gap-3 md:flex-row">
+                        <form onSubmit={(event) => { event.preventDefault();  actions.applySearch(); }} className="flex flex-col gap-4 md:flex-row">
                             <div className="relative flex-1">
                                 <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#86868B]" />
                                 <input
@@ -130,18 +130,18 @@ export default function ArticleListPage() {
                                     value={form.keywordInput}
                                     onChange={(event) => form.setKeywordInput(event.target.value)}
                                     placeholder="キーワードで検索..."
-                                    className="w-full appearance-none rounded-lg border border-[#D2D2D7] bg-white py-2.5 pl-11 pr-4 text-sm text-[#1D1D1F] placeholder-[#86868B] focus:!border-[#505081] focus:!outline-none focus:!ring-0 focus:!shadow-none"
+                                    className="h-12 w-full appearance-none rounded-lg border border-[#E5E7EB] bg-white pl-11 pr-4 text-base text-[#1D1D1F] placeholder-[#86868B] focus:!border-[#505081] focus:!outline-none focus:!ring-0 focus:!shadow-none"
                                 />
                             </div>
 
-                            <button type="submit" className="rounded-lg border border-[#D2D2D7] bg-white px-4 py-2.5 text-sm text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]">
+                            <button type="submit" className="h-12 rounded-lg border border-[#E5E7EB] bg-white px-6 text-base text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]">
                                 検索
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => refreshMutation.mutate()} disabled={refreshMutation.isPending}
-                                className="flex items-center gap-2 rounded-lg bg-[#505081] px-4 py-2.5 text-sm text-white shadow-sm transition-colors hover:bg-[#272757] disabled:cursor-not-allowed disabled:opacity-60"
+                                className="flex h-12 items-center justify-center gap-2 rounded-lg bg-[#505081] px-6 text-base text-white shadow-sm transition-colors hover:bg-[#272757] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <RefreshCw className={["h-5 w-5", refreshMutation.isPending ? "animate-spin" : "",].join(" ")} />
                                 {refreshMutation.isPending ? "更新中..." : "記事更新"}
@@ -150,7 +150,7 @@ export default function ArticleListPage() {
 
                         <div className="flex items-center gap-3 rounded-lg border border-[#D2D2D7] bg-white p-4">
                             <Calendar className="h-5 w-5 shrink-0 text-[#6E6E73]" />
-                            <p className="text-sm text-[#6E6E73]">
+                            <p className="text-base leading-7 text-[#6E6E73]">
                                 日付絞り込みはMVP後に追加予定です。
                             </p>
                         </div>
@@ -164,8 +164,10 @@ export default function ArticleListPage() {
                             type="button"
                             onClick={() => actions.applyCategory("")}
                             className={[
-                                "whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors",
-                                form.categoryIdInput === "" ? "bg-[#505081] text-white shadow-sm" : "border border-[#D2D2D7] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]",
+                                "h-10 whitespace-nowrap rounded-lg px-4 text-sm transition-colors",
+                                form.categoryIdInput === ""
+                                    ? "bg-[#505081] text-white shadow-sm"
+                                    : "border border-[#E5E7EB] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]",
                             ].join(" ")}>
                             すべて
                         </button>
@@ -212,7 +214,7 @@ export default function ArticleListPage() {
                     </div>
 
                     {data && data.data.length > 0 ? (
-                        <div className="mb-8 space-y-3">
+                        <div className="mb-8 space-y-6">
                             {data.data.map((article) => (
                                 <ArticleCard key={article.id} article={article} />
                             ))}
@@ -231,7 +233,7 @@ export default function ArticleListPage() {
                                 type="button"
                                 disabled={data.meta.current_page <= 1}
                                 onClick={() => actions.movePage(data.meta.current_page - 1)}
-                                className="rounded-lg border border-[#E5E5E7] bg-white px-4 py-2 text-sm text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:text-[#D2D2D7]"
+                                className="h-11 rounded-lg border border-[#E5E7EB] bg-white px-5 text-base text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:text-[#D2D2D7]"
                             >
                                 前へ
                             </button>
@@ -244,7 +246,7 @@ export default function ArticleListPage() {
                                 type="button"
                                 disabled={data.meta.current_page >= data.meta.last_page}
                                 onClick={() => actions.movePage(data.meta.current_page + 1)}
-                                className="rounded-lg border border-[#E5E5E7] bg-white px-4 py-2 text-sm text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:text-[#D2D2D7]"
+                                className="h-11 rounded-lg border border-[#E5E7EB] bg-white px-5 text-base text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:text-[#D2D2D7]"
                             >
                                 次へ
                             </button>

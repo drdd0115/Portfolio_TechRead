@@ -23,10 +23,10 @@ export default function ArticleCard({ article }: ArticleCardProps) {
 
     return (
         <>
-            <Link to={`/articles/${article.id}`} className="block rounded-lg border border-[#E5E5E7] bg-white p-5 transition-all hover:shadow-md">
+            <Link to={`/articles/${article.id}`} className="block rounded-xl border border-[#E5E7EB] bg-white p-6 transition-all hover:shadow-md">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
-                        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[#6E6E73]">
+                        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs leading-5 text-[#6E6E73]">
                             <span>{article.source?.name ?? "不明"}</span>
                             <span className="text-[#D2D2D7]">・</span>
                             <span>{categoryNames}</span>
@@ -39,12 +39,12 @@ export default function ArticleCard({ article }: ArticleCardProps) {
                             )}
                         </div>
 
-                        <h2 className="mb-2 truncate text-base font-semibold text-[#1D1D1F]">
+                        <h2 className="mb-3 truncate text-xl font-semibold leading-snug text-[#1D1D1F]">
                             {article.title}
                         </h2>
 
                         {article.summary && (
-                            <p className="line-clamp-2 text-sm leading-6 text-[#6E6E73]">
+                            <p className="line-clamp-2 text-base leading-7 text-[#6E6E73]">
                                 {article.summary}
                             </p>
                         )}
