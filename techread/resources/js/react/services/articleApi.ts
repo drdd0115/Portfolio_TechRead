@@ -67,12 +67,6 @@ export type UpdateArticleUserStatePayload = {
     memo?: string | null;
 };
 
-export type FetchArticlesResponse = {
-    message: string;
-    created_count: number;
-    updated_count: number;
-};
-
 /**
  * 記事一覧を検索条件つきで取得する。
  */
@@ -104,13 +98,5 @@ export async function updateArticleUserState(
         `/articles/${id}/user-state`,
         payload
     );
-    return response.data;
-}
-
-/**
- * feedから最新記事を取得して保存する。
- */
-export async function fetchLatestArticles(): Promise<FetchArticlesResponse> {
-    const response = await apiClient.post<FetchArticlesResponse>("/articles/fetch");
     return response.data;
 }

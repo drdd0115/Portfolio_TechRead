@@ -17,9 +17,16 @@ class ArticleFetchService
 {
     public function __construct(
         private ArticleFeedClient $feedClient,
-    ) {
-    }
+    ) {}
 
+    /**
+     * feed記事を取得し、新規作成数と更新数を返す。
+     *
+     * @return array{
+     *     created_count: int,
+     *     updated_count: int
+     * }
+     */
     public function fetch(): array
     {
         $createdCount = 0;

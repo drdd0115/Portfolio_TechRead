@@ -22,6 +22,11 @@ class ArticleSource extends Model
         'base_url',
     ];
 
+    /**
+     * 取得元に紐づく記事を取得する。
+     *
+     * @return HasMany<Article, $this>
+     */
     public function articles(): HasMany
     {
         return $this->hasMany(Article::class, 'source_id');

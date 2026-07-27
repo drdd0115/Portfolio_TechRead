@@ -18,7 +18,7 @@ const statusClassNames: Record<ArticleStatus, string> = {
 export default function ArticleStatusBadge({ status }: ArticleStatusBadgeProps) {
     return (
         <>
-            <span className={["inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium",
+            <span className={["inline-flex shrink-0 whitespace-nowrap items-center rounded-full border px-3 py-1 text-xs font-medium",
                 statusClassNames[status],].join(" ")}>
                 {articleStatusLabels[status]}
             </span>

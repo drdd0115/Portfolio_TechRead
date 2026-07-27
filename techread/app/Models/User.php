@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -51,7 +50,7 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * Get the user's initials
+     * ユーザー名から表示用のイニシャルを生成する。
      */
     public function initials(): string
     {
@@ -62,11 +61,21 @@ class User extends Authenticatable implements PasskeyUser
             : $initials;
     }
 
+    /**
+     * ユーザーごとの記事状態を取得する。
+     *
+     * @return HasMany<UserArticle, $this>
+     */
     public function userArticles(): HasMany
     {
         return $this->hasMany(UserArticle::class);
     }
 
+    /**
+     * ユーザーに紐づく記事を取得する。
+     *
+     * @return BelongsToMany<Article, $this>
+     */
     public function articles(): BelongsToMany
     {
         return $this->belongsToMany(

@@ -49,10 +49,20 @@
 
 /* MVPでは入力欄以外の不要なフォーカスリングを抑え、画面の見た目を安定させる */
 button:focus,
-a:focus,
+a:focus
+{
+    @apply !outline-none !ring-0;
+}
+
 button:focus-visible,
 a:focus-visible {
-    @apply !outline-none !ring-0;
+    @apply !outline-none !ring-2 !ring-[#505081] !ring-offset-2;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    @apply !border-[#505081] !outline-none !ring-2 !ring-[#505081] !ring-offset-0;
 }
 
 /* Fluxの入力コンポーネントを、TechReadの認証画面デザインへ寄せる */

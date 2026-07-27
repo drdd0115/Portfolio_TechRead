@@ -10,17 +10,20 @@ use SimpleXMLElement;
 /**
  * RSS / Atom feedを汎用的に取得し、ArticleFeedItemへ変換するClient。
  *
- * サイト個別Clientを追加するまでのMVP実装として、設定されたfeed URLを順番に処理する。
+ * 取得元ごとの差分を設定値に寄せ、複数のfeedを同じ処理で扱う。
  */
 class GenericFeedClient implements ArticleFeedClient
 {
     /**
-     * @param array<int, FeedSource> $sources
+     * @param  array<int, FeedSource>  $sources
      */
     public function __construct(
         private array $sources,
     ) {}
 
+    /**
+     * @return array<int, ArticleFeedItem>
+     */
     public function fetch(): array
     {
         $items = [];
@@ -63,6 +66,11 @@ class GenericFeedClient implements ArticleFeedClient
         return $items;
     }
 
+    /**
+     * feed形式を判別して記事へ変換する。
+     *
+     * @return array<int, ArticleFeedItem>
+     */
     private function parse(SimpleXMLElement $feed, FeedSource $source): array
     {
         // RSSとAtomはXML構造が異なるため、代表的な要素の有無で判定する
@@ -77,6 +85,11 @@ class GenericFeedClient implements ArticleFeedClient
         return [];
     }
 
+    /**
+     * RSS形式の記事を変換する。
+     *
+     * @return array<int, ArticleFeedItem>
+     */
     private function parseRss(SimpleXMLElement $feed, FeedSource $source): array
     {
         $items = [];
@@ -102,6 +115,11 @@ class GenericFeedClient implements ArticleFeedClient
         return $items;
     }
 
+    /**
+     * Atom形式の記事を変換する。
+     *
+     * @return array<int, ArticleFeedItem>
+     */
     private function parseAtom(SimpleXMLElement $feed, FeedSource $source): array
     {
         $items = [];

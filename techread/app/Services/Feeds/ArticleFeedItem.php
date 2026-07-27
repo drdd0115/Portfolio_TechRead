@@ -11,6 +11,9 @@ use Carbon\CarbonInterface;
  */
 class ArticleFeedItem
 {
+    /**
+     * @param  array<int, string>  $categories
+     */
     public function __construct(
         public readonly string $title,
         public readonly ?string $summary,

@@ -3,10 +3,55 @@ import ArticleCard from "../features/articles/components/ArticleCard";
 import { useArticleListSearchParams } from "../features/articles/hooks/useArticleListSearchParams";
 import { useArticlesQuery } from "../features/articles/hooks/useArticlesQuery";
 import { useCategoriesQuery } from "../features/articles/hooks/useCategoriesQuery";
-import { useRefreshArticlesMutation } from "../features/articles/hooks/useRefreshArticlesMutation";
-import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { messageTimings } from "../features/articles/messageTimings";
+import { useStartArticleFetchMutation } from "../features/articles/hooks/useStartArticleFetchMutation";
+import { useArticleFetchRunQuery } from "../features/articles/hooks/useArticleFetchRunQuery";
+import { useActiveArticleFetchRunQuery } from "../features/articles/hooks/useActiveArticleFetchRunQuery";
+import type { ArticleFetchStatus } from "../services/articleFetchApi";
+
+type ArticleFetchButtonState = {
+    label: string;
+    isRunning: boolean;
+};
+
+function getArticleFetchButtonState(isRestoring: boolean, isStarting: boolean, status: ArticleFetchStatus | undefined): ArticleFetchButtonState {
+    if (isRestoring) {
+        return {
+            label: "確認中...",
+            isRunning: true,
+        };
+    }
+
+    if (isStarting) {
+        return {
+            label: "受付中...",
+            isRunning: true,
+        };
+    }
+
+    switch (status) {
+        case "queued":
+            return {
+                label: "更新待ち...",
+                isRunning: true,
+            };
+
+        case "processing":
+            return {
+                label: "更新中...",
+                isRunning: true,
+            };
+
+        default:
+            return {
+                label: "記事更新",
+                isRunning: false,
+            };
+    }
+}
 
 /**
  * 記事一覧画面を表示する。
@@ -22,12 +67,22 @@ export default function ArticleListPage() {
         isLoading: isCategoriesLoading,
         error: categoriesError,
     } = useCategoriesQuery();
-    const refreshMutation = useRefreshArticlesMutation();
 
     const location = useLocation();
     const navigate = useNavigate();
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [isToastVisible, setIsToastVisible] = useState(false);
+
+    const queryClient = useQueryClient();
+    const startFetchMutation = useStartArticleFetchMutation();
+    const activeFetchRunQuery = useActiveArticleFetchRunQuery();
+    const [activeFetchRunId, setActiveFetchRunId] = useState<string | null>(null);
+    const [refreshErrorMessage, setRefreshErrorMessage] = useState<string | null>(null);
+
+    const fetchRunQuery = useArticleFetchRunQuery(activeFetchRunId);
+
+    const restoredActiveRunRef = useRef(false);
+    const handledTerminalRunIdRef = useRef<string | null>(null);
 
     // 詳細画面から戻った直後だけ、保存完了メッセージを表示する
     useEffect(() => {
@@ -62,14 +117,12 @@ export default function ArticleListPage() {
 
     const [refreshMessage, setRefreshMessage] = useState<string | null>(null);
     const [isRefreshMessageVisible, setIsRefreshMessageVisible] = useState(false);
+    const [isRefreshErrorVisible, setIsRefreshErrorVisible] = useState(false);
 
-    // 記事更新の成功結果は一覧内の通知として一定時間だけ表示する
+    // Jobの完了結果は一覧内の通知として一定時間だけ表示する
     useEffect(() => {
-        if (!refreshMutation.isSuccess) return;
+        if (refreshMessage === null) return;
 
-        setRefreshMessage(
-            `記事を更新しました。新規：${refreshMutation.data.created_count}件 / 更新：${refreshMutation.data.updated_count}件`
-        );
         setIsRefreshMessageVisible(true);
 
         const fadeTimerId = window.setTimeout(() => {
@@ -84,8 +137,99 @@ export default function ArticleListPage() {
             window.clearTimeout(fadeTimerId);
             window.clearTimeout(removeTimerId);
         };
-    }, [refreshMutation.isSuccess, refreshMutation.data]);
+    }, [refreshMessage]);
 
+    // 受付エラーとJob失敗を同じ表示時間で通知する
+    useEffect(() => {
+        if (refreshErrorMessage === null) return;
+
+        setIsRefreshErrorVisible(true);
+
+        const fadeTimerId = window.setTimeout(() => {
+            setIsRefreshErrorVisible(false);
+        }, messageTimings.fadeOutStartMs);
+
+        const removeTimerId = window.setTimeout(() => {
+            setRefreshErrorMessage(null);
+        }, messageTimings.removeMs);
+
+        return () => {
+            window.clearTimeout(fadeTimerId);
+            window.clearTimeout(removeTimerId);
+        };
+    }, [refreshErrorMessage]);
+
+    // 再読み込み後も、すでに実行中の記事更新を引き続き監視する
+    useEffect(() => {
+        if (restoredActiveRunRef.current || activeFetchRunQuery.isPending) {
+            return;
+        }
+
+        restoredActiveRunRef.current = true;
+        const activeRun = activeFetchRunQuery.data?.data;
+
+        if (activeRun) {
+            setActiveFetchRunId(activeRun.id);
+        }
+    }, [activeFetchRunQuery.data,activeFetchRunQuery.isPending,]);
+
+    useEffect(() => {
+        const run = fetchRunQuery.data?.data;
+
+        if (!run ||
+            (run.status !== "succeeded" && run.status !== "failed") ||
+            handledTerminalRunIdRef.current === run.id)
+        {
+            return;
+        }
+
+        handledTerminalRunIdRef.current = run.id;
+
+        if (run.status === "succeeded") {
+            // 検索条件ごとの記事一覧キャッシュをまとめて最新状態へ更新する
+            void queryClient.invalidateQueries({
+                queryKey: ["articles"],
+            });
+
+            setRefreshMessage(
+                `記事更新が完了しました。新規：${run.created_count}件 / 更新：${run.updated_count}件`
+            );
+        } else {
+            setRefreshErrorMessage(
+                "記事更新に失敗しました。時間をおいて再度お試しください。"
+            );
+        }
+
+        setActiveFetchRunId(null);
+    }, [fetchRunQuery.data, queryClient,]);
+
+    const fetchStatus = fetchRunQuery.data?.data.status;
+
+    const articleFetchButtonState = getArticleFetchButtonState(
+        activeFetchRunQuery.isPending,
+        startFetchMutation.isPending,
+        fetchStatus
+    );
+
+    // 新しい記事更新を始める前に、前回の通知状態を解除する
+    const handleRefresh = () => {
+        setRefreshMessage(null);
+        setRefreshErrorMessage(null);
+        handledTerminalRunIdRef.current = null;
+
+        startFetchMutation.reset();
+
+        startFetchMutation.mutate(undefined, {
+            onSuccess: (response) => {
+                setActiveFetchRunId(response.data.id);
+            },
+            onError: () => {
+                setRefreshErrorMessage(
+                    "記事更新の受付に失敗しました。"
+                );
+            },
+        });
+    };
 
     if (isLoading) {
         return (
@@ -129,6 +273,7 @@ export default function ArticleListPage() {
                                     type="search"
                                     value={form.keywordInput}
                                     onChange={(event) => form.setKeywordInput(event.target.value)}
+                                    maxLength={100}
                                     placeholder="キーワードで検索..."
                                     className="h-12 w-full appearance-none rounded-lg border border-[#E5E7EB] bg-white pl-11 pr-4 text-base text-[#1D1D1F] placeholder-[#86868B] focus:!border-[#505081] focus:!outline-none focus:!ring-0 focus:!shadow-none"
                                 />
@@ -140,11 +285,12 @@ export default function ArticleListPage() {
 
                             <button
                                 type="button"
-                                onClick={() => refreshMutation.mutate()} disabled={refreshMutation.isPending}
+                                onClick={handleRefresh}
+                                disabled={articleFetchButtonState.isRunning}
                                 className="flex h-12 items-center justify-center gap-2 rounded-lg bg-[#505081] px-6 text-base text-white shadow-sm transition-colors hover:bg-[#272757] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                <RefreshCw className={["h-5 w-5", refreshMutation.isPending ? "animate-spin" : "",].join(" ")} />
-                                {refreshMutation.isPending ? "更新中..." : "記事更新"}
+                                <RefreshCw className={["h-5 w-5", articleFetchButtonState.isRunning ? "animate-spin" : "",].join(" ")} />
+                                {articleFetchButtonState.label}
                             </button>
                         </form>
 
@@ -200,15 +346,26 @@ export default function ArticleListPage() {
                             </p>
                         )}
 
-                        {refreshMutation.isError && (
-                            <p className="w-full rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-rose-700">
-                                記事更新に失敗しました。
+                        {refreshErrorMessage && (
+                            <p
+                                className={[
+                                    "w-full rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-rose-700 transition-opacity duration-700",
+                                    isRefreshErrorVisible ? "opacity-100" : "opacity-0",
+                                ].join(" ")}
+                            >
+                                {refreshErrorMessage}
                             </p>
                         )}
 
                         {categoriesError && (
                             <p className="w-full rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-amber-700">
                                 カテゴリの取得に失敗しました。
+                            </p>
+                        )}
+
+                        {fetchRunQuery.hasPollingTimedOut && (
+                            <p className="w-full rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-amber-700">
+                                記事更新に時間がかかっています。しばらくしてから画面を再読み込みしてください。
                             </p>
                         )}
                     </div>

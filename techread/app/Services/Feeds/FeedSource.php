@@ -9,6 +9,9 @@ namespace App\Services\Feeds;
  */
 class FeedSource
 {
+    /**
+     * @param  array<int, string>  $defaultCategories
+     */
     public function __construct(
         public readonly string $name,
         public readonly string $feedUrl,

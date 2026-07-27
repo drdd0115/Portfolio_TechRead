@@ -21,6 +21,11 @@ class Category extends Model
         'name',
     ];
 
+    /**
+     * カテゴリに紐づく記事を取得する。
+     *
+     * @return BelongsToMany<Article, $this>
+     */
     public function articles(): BelongsToMany
     {
         // カテゴリから記事一覧を参照できるよう、記事側と同じ中間テーブルを使う

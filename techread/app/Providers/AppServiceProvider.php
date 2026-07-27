@@ -2,21 +2,20 @@
 
 namespace App\Providers;
 
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Validation\Rules\Password;
-
 use App\Services\Feeds\ArticleFeedClient;
 use App\Services\Feeds\FeedSource;
 use App\Services\Feeds\GenericFeedClient;
+use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         // ArticleFetchServiceはインターフェースだけを知り、実装はService Providerで差し替える
@@ -38,17 +37,26 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         $this->configureDefaults();
+
+        RateLimiter::for('article-fetch', function (Request $request) {
+            // feed取得は全ユーザーで共通のため、アプリ全体の実行回数を制限する
+            return Limit::perMinute(1)
+                ->by('article-fetch');
+        });
+
+        RateLimiter::for('article-fetch-status', function (Request $request) {
+            $identifier = $request->user()?->getAuthIdentifier()
+                ?? $request->ip();
+
+            // 3秒間隔のポーリングを許容しつつ、不自然な連続アクセスを抑える
+            return Limit::perMinute(30)
+                ->by('article-fetch-status:'.$identifier);
+        });
     }
 
-    /**
-     * Configure default behaviors for production-ready applications.
-     */
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);

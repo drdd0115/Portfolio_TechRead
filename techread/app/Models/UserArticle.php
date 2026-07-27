@@ -39,11 +39,21 @@ class UserArticle extends Model
         ];
     }
 
+    /**
+     * 記事状態を所有するユーザーを取得する。
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * 状態の対象記事を取得する。
+     *
+     * @return BelongsTo<Article, $this>
+     */
     public function article(): BelongsTo
     {
         return $this->belongsTo(Article::class, 'article_id');

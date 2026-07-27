@@ -1,199 +1,115 @@
 <?php
 
-use App\Models\Article;
+use App\Actions\Articles\StartArticleFetchAction;
+use App\Enums\ArticleFetchStatus;
+use App\Jobs\FetchArticlesJob;
+use App\Models\ArticleFetchRun;
 use App\Models\User;
-use App\Services\Feeds\ArticleFeedClient;
-use App\Services\Feeds\ArticleFeedItem;
+use Illuminate\Support\Facades\Queue;
 
-// 外部feedに依存しないよう、ArticleFeedClientをmockして取得結果を固定する
-it('fetches articles for authenticated user', function () {
+it('creates fetch run and queues job for authenticated user', function () {
+    Queue::fake();
+
     $user = User::factory()->create();
 
-    $this->mock(ArticleFeedClient::class, function ($mock) {
-        $mock->shouldReceive('fetch')->andReturn([
-            new ArticleFeedItem(
-                title: 'Laravel API設計入門',
-                summary: 'LaravelでAPIを設計する記事です。',
-                url: 'https://example.com/laravel-api',
-                publishedAt: now(),
-                sourceName: 'Qiita',
-                sourceBaseUrl: 'https://qiita.com',
-                categories: ['Laravel', 'PHP'],
-            ),
-        ]);
-    });
+    $response = $this->actingAs($user)
+        ->postJson('/api/article-fetch-runs')
+        ->assertAccepted()
+        ->assertJsonPath('data.status', 'queued');
+
+    $runId = $response->json('data.id');
+
+    $this->assertDatabaseHas('t_article_fetch_runs', [
+        'id' => $runId,
+        'requested_by' => $user->id,
+        'status' => ArticleFetchStatus::Queued->value,
+    ]);
+
+    Queue::assertPushed(
+        FetchArticlesJob::class,
+        fn (FetchArticlesJob $job): bool => $job->articleFetchRunId === $runId
+    );
+});
+
+it('requires authentication to start article fetch', function () {
+    Queue::fake();
+
+    $this->postJson('/api/article-fetch-runs')
+        ->assertUnauthorized();
+
+    Queue::assertNothingPushed();
+
+    $this->assertDatabaseCount('t_article_fetch_runs', 0);
+});
+
+it('returns article fetch run status to authenticated user', function () {
+    $user = User::factory()->create();
+
+    $run = ArticleFetchRun::query()->create([
+        'requested_by' => $user->id,
+        'status' => ArticleFetchStatus::Processing,
+        'started_at' => now(),
+    ]);
 
     $this->actingAs($user)
-        ->postJson('/api/articles/fetch')
+        ->getJson("/api/article-fetch-runs/{$run->id}")
         ->assertOk()
-        ->assertJsonStructure([
-            'message',
-            'created_count',
-            'updated_count',
-        ])
-        ->assertJsonPath('created_count', 1)
-        ->assertJsonPath('updated_count', 0);
-
-    $this->assertDatabaseHas('t_articles', [
-        'url' => 'https://example.com/laravel-api',
-        'title' => 'Laravel API設計入門',
-    ]);
-
-    $this->assertDatabaseHas('m_article_sources', [
-        'name' => 'Qiita',
-    ]);
-
-    $this->assertDatabaseHas('m_categories', [
-        'name' => 'Laravel',
-    ]);
+        ->assertJsonPath('data.id', $run->id)
+        ->assertJsonPath('data.status', 'processing')
+        ->assertJsonMissingPath('data.requested_by');
 });
 
-// URLを一意キーとして扱い、同じ記事が複数回保存されないことを確認する
-it('does not duplicate articles with same url', function () {
+it('returns active article fetch run after page reload', function () {
     $user = User::factory()->create();
 
-    $this->mock(ArticleFeedClient::class, function ($mock) {
-        $mock->shouldReceive('fetch')->twice()->andReturn([
-            new ArticleFeedItem(
-                title: 'Laravel API設計入門',
-                summary: 'LaravelでAPIを設計する記事です。',
-                url: 'https://example.com/laravel-api',
-                publishedAt: now(),
-                sourceName: 'Qiita',
-                sourceBaseUrl: 'https://qiita.com',
-                categories: ['Laravel', 'PHP'],
-            ),
-        ]);
-    });
+    $run = ArticleFetchRun::query()->create([
+        'requested_by' => $user->id,
+        'status' => ArticleFetchStatus::Queued,
+    ]);
 
-    $this->actingAs($user)->postJson('/api/articles/fetch');
-    $this->actingAs($user)->postJson('/api/articles/fetch');
-
-    expect(Article::where('url', 'https://example.com/laravel-api')->count())->toBe(1);
+    $this->actingAs($user)
+        ->getJson('/api/article-fetch-runs/active')
+        ->assertOk()
+        ->assertJsonPath('data.id', $run->id)
+        ->assertJsonPath('data.status', 'queued');
 });
 
-// 記事取得APIもログインユーザーのみ実行できる
-it('requires authentication to fetch articles', function () {
-    $this->postJson('/api/articles/fetch')
+it('requires authentication to view article fetch run', function () {
+    $run = ArticleFetchRun::query()->create([
+        'status' => ArticleFetchStatus::Queued,
+    ]);
+
+    $this->getJson("/api/article-fetch-runs/{$run->id}")
         ->assertUnauthorized();
 });
 
-// feed内の複数記事をすべて保存することを確認する
-it('stores all fetched feed articles', function () {
+it('does not return completed run as active', function () {
     $user = User::factory()->create();
 
-    $this->mock(ArticleFeedClient::class, function ($mock) {
-        $mock->shouldReceive('fetch')->andReturn([
-            new ArticleFeedItem(
-                title: 'Laravel API設計入門',
-                summary: 'LaravelでAPIを設計する記事です。',
-                url: 'https://example.com/laravel-api',
-                publishedAt: now(),
-                sourceName: 'Qiita',
-                sourceBaseUrl: 'https://qiita.com',
-                categories: ['Laravel'],
-            ),
-            new ArticleFeedItem(
-                title: 'React Query入門',
-                summary: 'React Queryの記事です。',
-                url: 'https://example.com/react-query',
-                publishedAt: now(),
-                sourceName: 'Qiita',
-                sourceBaseUrl: 'https://qiita.com',
-                categories: ['React'],
-            ),
-        ]);
-    });
+    ArticleFetchRun::query()->create([
+        'status' => ArticleFetchStatus::Succeeded,
+        'finished_at' => now(),
+    ]);
 
     $this->actingAs($user)
-        ->postJson('/api/articles/fetch')
+        ->getJson('/api/article-fetch-runs/active')
         ->assertOk()
-        ->assertJsonPath('created_count', 2)
-        ->assertJsonPath('updated_count', 0);
-
-    $this->assertDatabaseHas('t_articles', [
-        'url' => 'https://example.com/laravel-api',
-        'title' => 'Laravel API設計入門',
-    ]);
-
-    $this->assertDatabaseHas('t_articles', [
-        'url' => 'https://example.com/react-query',
-        'title' => 'React Query入門',
-    ]);
-
-    $this->assertDatabaseCount('t_articles', 2);
+        ->assertJsonPath('data', null);
 });
 
-// 取得できる記事がない場合でも、画面側が扱いやすい成功レスポンスを返す
-it('returns ok when feed has no articles', function () {
+it('queues new run after previous run completed', function () {
+    Queue::fake();
+
     $user = User::factory()->create();
 
-    $this->mock(ArticleFeedClient::class, function ($mock) {
-        $mock->shouldReceive('fetch')->andReturn([]);
-    });
-
-    $this->actingAs($user)
-        ->postJson('/api/articles/fetch')
-        ->assertOk()
-        ->assertJsonPath('created_count', 0)
-        ->assertJsonPath('updated_count', 0);
-
-    $this->assertDatabaseCount('t_articles', 0);
-});
-
-// 既存記事の内容が変わった場合は更新件数として数える
-it('increments updated count when existing article content changes', function () {
-    $user = User::factory()->create();
-
-    $this->mock(ArticleFeedClient::class, function ($mock) {
-        $mock->shouldReceive('fetch')
-            ->once()
-            ->andReturn([
-                new ArticleFeedItem(
-                    title: 'Laravel API設計入門',
-                    summary: '古い概要です。',
-                    url: 'https://example.com/laravel-api',
-                    publishedAt: now(),
-                    sourceName: 'Qiita',
-                    sourceBaseUrl: 'https://qiita.com',
-                    categories: ['Laravel'],
-                ),
-            ]);
-
-        $mock->shouldReceive('fetch')
-            ->once()
-            ->andReturn([
-                new ArticleFeedItem(
-                    title: 'Laravel API設計入門 改訂版',
-                    summary: '新しい概要です。',
-                    url: 'https://example.com/laravel-api',
-                    publishedAt: now(),
-                    sourceName: 'Qiita',
-                    sourceBaseUrl: 'https://qiita.com',
-                    categories: ['Laravel'],
-                ),
-            ]);
-    });
-
-    $this->actingAs($user)
-        ->postJson('/api/articles/fetch')
-        ->assertOk()
-        ->assertJsonPath('created_count', 1)
-        ->assertJsonPath('updated_count', 0);
-
-    $this->actingAs($user)
-        ->postJson('/api/articles/fetch')
-        ->assertOk()
-        ->assertJsonPath('created_count', 0)
-        ->assertJsonPath('updated_count', 1);
-
-    $this->assertDatabaseHas('t_articles', [
-        'url' => 'https://example.com/laravel-api',
-        'title' => 'Laravel API設計入門 改訂版',
-        'summary' => '新しい概要です。',
+    ArticleFetchRun::query()->create([
+        'status' => ArticleFetchStatus::Succeeded,
+        'finished_at' => now(),
     ]);
 
-    expect(Article::where('url', 'https://example.com/laravel-api')->count())->toBe(1);
+    $run = app(StartArticleFetchAction::class)->handle($user);
 
-    $this->assertDatabaseCount('t_articles', 1);
+    expect($run->status)->toBe(ArticleFetchStatus::Queued);
+
+    Queue::assertPushed(FetchArticlesJob::class, 1);
 });

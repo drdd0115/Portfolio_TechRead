@@ -100,7 +100,7 @@ export default function ArticleDetailPage() {
         <>
             <div className="w-full">
                 <header className="border-b border-[#E5E5E7] bg-white">
-                    <div className="mx-auto max-w-4xl px-4 md:px-8">
+                    <div className="mx-auto max-w-3xl px-4 md:px-8">
                         <div className="flex h-16 items-center">
                             <Link to="/articles" className="flex items-center gap-2 text-sm text-[#6E6E73] transition-colors hover:text-[#1D1D1F]">
                                 <ArrowLeft className="h-5 w-5" />
@@ -110,7 +110,7 @@ export default function ArticleDetailPage() {
                     </div>
                 </header>
 
-                <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 md:px-8 md:py-10">
+                <main className="mx-auto max-w-3xl space-y-6 px-4 py-6 md:px-8 md:py-10">
                     <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
                         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[#6E6E73]">
                             <span>{article.source?.name ?? "不明"}</span>
@@ -133,7 +133,7 @@ export default function ArticleDetailPage() {
                         </div>
 
                         <div className="mb-3 flex items-start justify-between gap-4">
-                            <h1 className="min-w-0 flex-1 text-2xl font-semibold leading-snug text-[#1D1D1F]">
+                            <h1 className="min-w-0 flex-1 text-2xl font-semibold leading-snug text-[#1D1D1F] md:text-4xl">
                                 {article.title}
                             </h1>
                             <div className="shrink-0">

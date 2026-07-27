@@ -2,16 +2,19 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * カテゴリAPIのレスポンス形式を定義するResource。
+ *
+ * @mixin Category
  */
 class CategoryResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * カテゴリ情報をAPIレスポンス用の配列へ変換する。
      *
      * @return array<string, mixed>
      */

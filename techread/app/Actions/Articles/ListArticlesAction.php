@@ -5,17 +5,25 @@ namespace App\Actions\Articles;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 class ListArticlesAction
 {
-    /**
-     * Create a new class instance.
-     */
     public function __construct()
     {
-        //
     }
 
+    /**
+     * 検索条件に一致する記事をページ単位で取得する。
+     *
+     * @param array{
+     *     keyword?: string|null,
+     *     category_id?: int|null,
+     *     status?: string|null,
+     *     page?: int|null
+     * } $filters
+     * @return LengthAwarePaginator<int, Article>
+     */
     public function handle(array $filters, User $user): LengthAwarePaginator
     {
         // 一覧表示に必要な関連情報を先読みし、N+1クエリを避ける
@@ -26,13 +34,19 @@ class ListArticlesAction
                 'userArticles' => fn ($query) => $query->where('user_id', $user->id),
             ]);
 
-        // キーワードはタイトルと概要のどちらかに一致すれば対象にする
         if (! empty($filters['keyword'])) {
-            $keyword = $filters['keyword'];
+            // LIKE特殊文字をワイルドカードとして解釈せず、入力された文字どおりに検索する
+            $escapedKeyword = $this->escapeLike($filters['keyword']);
+            $likeKeyword = "%{$escapedKeyword}%";
 
-            $query->where(function ($query) use ($keyword) {
-                $query->where('title', 'like', "%{$keyword}%")
-                    ->orWhere('summary', 'like', "%{$keyword}%");
+            $query->where(function (Builder $query) use ($likeKeyword) {
+                $query->whereRaw(
+                    "title LIKE ? ESCAPE '!'",
+                    [$likeKeyword]
+                )->orWhereRaw(
+                    "summary LIKE ? ESCAPE '!'",
+                    [$likeKeyword]
+                );
             });
         }
 
@@ -56,7 +70,12 @@ class ListArticlesAction
             ->paginate(20);
     }
 
-    private function applyStatusFilter($query, string $status, User $user): void
+    /**
+     * ユーザーの記事ステータスで絞り込む。
+     *
+     * @param  Builder<Article>  $query
+     */
+    private function applyStatusFilter(Builder $query, string $status, User $user): void
     {
         // 未判断は「状態レコードがない記事」も含める必要がある
         if ($status === 'unselected') {
@@ -77,5 +96,14 @@ class ListArticlesAction
             $query->where('user_id', $user->id)
                 ->where('status', $status);
         });
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return str_replace(
+            ['!', '%', '_'],
+            ['!!', '!%', '!_'],
+            $value
+        );
     }
 }

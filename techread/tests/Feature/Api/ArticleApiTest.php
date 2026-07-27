@@ -6,15 +6,13 @@ use App\Models\Category;
 use App\Models\User;
 use App\Models\UserArticle;
 
-// 記事APIはログインユーザーごとの状態を返すため、認証有無を最初に確認する
-// ログイン
+// ユーザー固有の状態を扱う記事APIへ、未認証ユーザーがアクセスできないことを保証する
 it('requires authentication to list articles', function () {
     $this->getJson('/api/articles')
         ->assertUnauthorized();
 });
 
-// 一覧レスポンスに、取得元・カテゴリ・ユーザー別状態が含まれることを確認する
-// ログイン済み一覧取得
+// 画面表示に必要な関連情報を一覧APIのレスポンス契約として保証する
 it('lists articles for authenticated user', function () {
     $user = User::factory()->create();
 
@@ -37,8 +35,7 @@ it('lists articles for authenticated user', function () {
         ->assertJsonPath('data.0.user_status', 'unselected');
 });
 
-// キーワード検索はタイトル一致の基本ケースを押さえる
-// キーワード検索
+// 特殊文字を含む検索の前提として、通常のタイトル検索が維持されることを保証する
 it('filters articles by keyword', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -60,8 +57,7 @@ it('filters articles by keyword', function () {
         ->assertJsonPath('data.0.id', $matched->id);
 });
 
-// カテゴリ絞り込みは中間テーブルの紐づきが検索条件に反映されることを確認する
-// カテゴリ絞り込み
+// 多対多の関連を検索条件へ正しく反映し、別カテゴリの記事が混ざる回帰を防ぐ
 it('filters articles by category', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -83,7 +79,6 @@ it('filters articles by category', function () {
 });
 
 // 画面では未表示でも、APIとして将来利用するステータス絞り込みを保護する
-// ステータス絞り込み
 it('filters articles by status', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -104,8 +99,7 @@ it('filters articles by status', function () {
         ->assertJsonPath('data.0.id', $acceptedArticle->id);
 });
 
-// 詳細APIでも一覧と同じ関連情報が返ることを確認する
-// 記事詳細
+// 一覧と詳細で記事情報のレスポンス形式が不整合になる回帰を防ぐ
 it('shows an article', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create(['name' => 'Zenn']);
@@ -123,8 +117,7 @@ it('shows an article', function () {
         ->assertJsonPath('data.source.name', 'Zenn');
 });
 
-// statusだけの更新でmemoを消さないことを保証する
-// 更新：status only
+// 部分更新で未送信のメモを消さない業務ルールを保証する
 it('updates only status without deleting memo', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -153,8 +146,7 @@ it('updates only status without deleting memo', function () {
     ]);
 });
 
-// memoだけの更新でstatusを変えないことを保証する
-// 更新：memo only
+// 部分更新で未送信のステータスを変えない業務ルールを保証する
 it('updates only memo without changing status', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -176,8 +168,7 @@ it('updates only memo without changing status', function () {
         ->assertJsonPath('data.memo', 'new memo');
 });
 
-// 何も更新しないPATCHを許可しないことを確認する
-// 空リクエスト
+// 意図しない空更新によって状態レコードだけが作成されることを防ぐ
 it('rejects empty user state update payload', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -188,8 +179,7 @@ it('rejects empty user state update payload', function () {
         ->assertUnprocessable();
 });
 
-// APIで許可していないステータス値を保存させない
-// status不正
+// 定義外のステータスが保存され、画面側の状態判定が壊れることを防ぐ
 it('rejects invalid status', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -202,7 +192,7 @@ it('rejects invalid status', function () {
         ->assertUnprocessable();
 });
 
-// 詳細APIも認証必須であることを確認する
+// 記事詳細に含まれるユーザー固有情報を未認証ユーザーへ公開しない
 it('requires authentication to show an article', function () {
     $source = ArticleSource::factory()->create();
     $article = Article::factory()->create(['source_id' => $source->id]);
@@ -211,7 +201,7 @@ it('requires authentication to show an article', function () {
         ->assertUnauthorized();
 });
 
-// ユーザー別状態の更新は未ログインでは実行できない
+// 未認証ユーザーによる記事状態の作成・更新を防ぐ
 it('requires authentication to update user state', function () {
     $source = ArticleSource::factory()->create();
     $article = Article::factory()->create(['source_id' => $source->id]);
@@ -221,7 +211,7 @@ it('requires authentication to update user state', function () {
     ])->assertUnauthorized();
 });
 
-// 初回更新時にt_user_articlesのレコードが作成されることを確認する
+// 初回操作でもユーザーと記事の状態を保存できることを保証する
 it('creates user article state when updating for the first time', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -244,7 +234,7 @@ it('creates user article state when updating for the first time', function () {
     ]);
 });
 
-// 未判断へ戻した場合は意思決定日時を保持しない
+// 未判断の記事に過去の意思決定日時が残らない業務ルールを保証する
 it('clears decided at when status is changed to unselected', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -272,7 +262,7 @@ it('clears decided at when status is changed to unselected', function () {
     ]);
 });
 
-// 不正な一覧検索条件をバリデーションで止める
+// 不正な検索条件がクエリ処理へ渡り、予期しない結果を返すことを防ぐ
 it('rejects invalid article list filters', function () {
     $user = User::factory()->create();
 
@@ -287,4 +277,176 @@ it('rejects invalid article list filters', function () {
     $this->actingAs($user)
         ->getJson('/api/articles?status=invalid')
         ->assertUnprocessable();
+});
+
+// %を任意文字列として解釈し、無関係な記事まで一致する回帰を防ぐ
+it('treats percent sign as normal keyword text', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => '100% coverage guide',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => '100x coverage guide',
+    ]);
+
+    $query = http_build_query([
+        'keyword' => '100%',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?{$query}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+// _を任意の1文字として解釈し、無関係な記事まで一致する回帰を防ぐ
+it('treats underscore as normal keyword text', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'a_b naming guide',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'axb naming guide',
+    ]);
+
+    $query = http_build_query([
+        'keyword' => 'a_b',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?{$query}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+// 独自のエスケープ文字を入力しても、通常の文字として検索できることを保証する
+it('treats like escape character as normal keyword text', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'TypeScript! tips',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'TypeScript tips',
+    ]);
+
+    $query = http_build_query([
+        'keyword' => 'TypeScript!',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?{$query}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+// 複数の特殊文字を順に変換しても、生成済みのエスケープ表現を壊さないことを保証する
+it('treats combined like special characters as normal text', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'rate!_100% guide',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'rate!x100y guide',
+    ]);
+
+    $query = http_build_query([
+        'keyword' => '!_100%',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?{$query}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+// タイトルと概要で特殊文字の検索結果が不整合になる回帰を防ぐ
+it('searches escaped keyword in article summary', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'Testing guide',
+        'summary' => '100% coverageを目指す記事です。',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'Other guide',
+        'summary' => '100x coverageを目指す記事です。',
+    ]);
+
+    $query = http_build_query([
+        'keyword' => '100%',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?{$query}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+// フロントエンドを経由しないリクエストでも、検索文字数の上限を適用する
+it('rejects keyword longer than 100 characters', function () {
+    $user = User::factory()->create();
+
+    $query = http_build_query([
+        'keyword' => str_repeat('a', 101),
+    ]);
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?{$query}")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('keyword');
+});
+
+// URLクエリの前後空白を検索条件へ含めず、入力どおりの記事を見失うことを防ぐ
+it('trims surrounding spaces from keyword', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'Laravel API Design',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'title' => 'React Component Design',
+    ]);
+
+    $query = http_build_query([
+        'keyword' => '  Laravel  ',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?{$query}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
 });

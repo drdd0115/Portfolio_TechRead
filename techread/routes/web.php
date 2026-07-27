@@ -1,10 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\ArticleController;
+use App\Http\Controllers\Api\ArticleFetchController;
 use App\Http\Controllers\Api\CategoryController;
 use Illuminate\Support\Facades\Route;
 
-// Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     // React側のルーティングで画面を切り替えるため、主要画面は同じBladeを返す
     Route::view('/', 'app')->name('home');
@@ -14,7 +14,6 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth'])->prefix('api')->group(function () {
-    // MVPで必要な記事一覧・詳細・ユーザー別状態更新・feed取得のAPI
     Route::get('/articles', [ArticleController::class, 'index'])
         ->name('api.articles.index');
 
@@ -27,7 +26,17 @@ Route::middleware(['auth'])->prefix('api')->group(function () {
     Route::patch('/articles/{article}/user-state', [ArticleController::class, 'updateUserState'])
         ->name('api.articles.user-state.update');
 
-    Route::post('/articles/fetch', [ArticleController::class, 'fetch']);
+    Route::post('/article-fetch-runs', [ArticleFetchController::class, 'store'])
+        ->middleware('throttle:article-fetch')
+        ->name('api.article-fetch-runs.store');
+
+    Route::get('/article-fetch-runs/active', [ArticleFetchController::class, 'active'])
+        ->middleware('throttle:article-fetch-status')
+        ->name('api.article-fetch-runs.active');
+
+    Route::get('/article-fetch-runs/{articleFetchRun}', [ArticleFetchController::class, 'show'])
+        ->middleware('throttle:article-fetch-status')
+        ->name('api.article-fetch-runs.show');
 });
 
 require __DIR__.'/settings.php';

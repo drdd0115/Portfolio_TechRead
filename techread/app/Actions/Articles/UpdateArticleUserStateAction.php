@@ -8,14 +8,18 @@ use App\Models\UserArticle;
 
 class UpdateArticleUserStateAction
 {
-    /**
-     * Create a new class instance.
-     */
     public function __construct()
     {
-        //
     }
 
+    /**
+     * ログインユーザーの記事状態を更新する。
+     *
+     * @param array{
+     *     status?: 'unselected'|'accepted'|'pending'|'rejected',
+     *     memo?: string|null
+     * } $validated
+     */
     public function handle(Article $article, User $user, array $validated): Article
     {
         // 初めて状態を保存する記事でも、以降は同じレコードを更新できるように作成しておく

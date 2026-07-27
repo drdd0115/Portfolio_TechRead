@@ -13,9 +13,6 @@ use Illuminate\Validation\Rule;
  */
 class ArticleIndexRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         // 記事一覧はログインユーザーごとの状態を含むため、認証済みユーザーだけ許可する
@@ -23,7 +20,7 @@ class ArticleIndexRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * 記事一覧で受け付ける検索条件を定義する。
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -32,12 +29,22 @@ class ArticleIndexRequest extends FormRequest
         return [
             'keyword' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer', 'exists:m_categories,id'],
-            // MVPでは画面に出していないが、APIとしては今後のステータス絞り込みに備える
             'status' => [
                 'nullable',
                 Rule::in(['unselected', 'accepted', 'pending', 'rejected']),
             ],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $keyword = $this->input('keyword');
+
+        if (is_string($keyword)) {
+            $this->merge([
+                'keyword' => trim($keyword),
+            ]);
+        }
     }
 }

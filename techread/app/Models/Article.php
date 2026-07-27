@@ -38,11 +38,21 @@ class Article extends Model
         ];
     }
 
+    /**
+     * 記事の取得元を取得する。
+     *
+     * @return BelongsTo<ArticleSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ArticleSource::class, 'source_id');
     }
 
+    /**
+     * 記事に設定されたカテゴリを取得する。
+     *
+     * @return BelongsToMany<Category, $this>
+     */
     public function categories(): BelongsToMany
     {
         // 記事とカテゴリは多対多のため、中間テーブルを明示して紐づける
@@ -54,6 +64,11 @@ class Article extends Model
         )->withPivot('created_at');
     }
 
+    /**
+     * ユーザーごとの記事状態を取得する。
+     *
+     * @return HasMany<UserArticle, $this>
+     */
     public function userArticles(): HasMany
     {
         // ステータスやメモは記事本体ではなく、ユーザーごとの状態として管理する
