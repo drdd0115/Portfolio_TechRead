@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
     plugins: [
         laravel({
+            // 旧Livewire用app.jsを使わず、Reactのmain.tsxを唯一の画面エントリーポイントにする
             input: [
                 'resources/css/app.css',
                 'resources/js/react/main.tsx'

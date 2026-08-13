@@ -17,6 +17,9 @@ type ProfileFormProps = {
     user: AuthenticatedUser;
 };
 
+/**
+ * 取得済みのログインユーザー情報を初期値としてプロフィールを更新する。
+ */
 function ProfileForm({ user }: ProfileFormProps) {
     const updateProfileMutation = useUpdateProfileMutation();
 

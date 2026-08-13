@@ -13,6 +13,7 @@ class LoginResponse implements LoginResponseContract
     public function toResponse($request): Response
     {
         if ($request->wantsJson()) {
+            // React側で遷移を制御するため、JSONリクエストにはリダイレクトを返さない
             return response()->noContent();
         }
 

@@ -10,11 +10,15 @@ const RESET_PASSWORD_ERROR_IDS = {
     passwordConfirmation: "reset-password-confirmation-error",
 } as const;
 
+/**
+ * 再設定メールに含まれるトークンを使用して、パスワードを更新する画面。
+ */
 export default function ResetPasswordPage() {
     const { token = "" } = useParams<{ token: string }>();
     const [searchParams] = useSearchParams();
     const resetPasswordMutation = useResetPasswordMutation();
 
+    // メールアドレスは本人確認に必要だが、再設定画面では変更できないURL由来の値として扱う
     const email = searchParams.get("email") ?? "";
     const [password, setPassword] = useState("");
     const [passwordConfirmation, setPasswordConfirmation] = useState("");

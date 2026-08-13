@@ -7,6 +7,9 @@ type ArticleStatusFilterProps = {
     onChange: (status: ArticleStatus | "") => void;
 };
 
+/**
+ * ユーザーごとの判断状態を選択し、記事一覧へ即時反映する。
+ */
 export default function ArticleStatusFilter({ value, onChange }: ArticleStatusFilterProps) {
     return (
 

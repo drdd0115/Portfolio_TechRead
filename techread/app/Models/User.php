@@ -31,7 +31,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
+     * 日時とパスワードを安全な型へ変換するキャストを返す。
      *
      * @return array<string, string>
      */

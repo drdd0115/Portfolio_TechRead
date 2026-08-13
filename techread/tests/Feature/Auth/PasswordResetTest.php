@@ -7,16 +7,19 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
+// Fortifyで再設定機能を有効にした環境だけ、関連する契約を検証する
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::resetPasswords());
 });
 
+// パスワード再設定の各画面もReact共通Viewから表示することを保証する
 test('reset password link screen can be rendered', function () {
     $this->get(route('password.request'))
         ->assertOk()
         ->assertViewIs('app');
 });
 
+// 登録済みユーザーには再設定通知を送りつつ、応答では登録状況を明かさない
 test('reset password link can be requested', function () {
     Notification::fake();
 
@@ -34,6 +37,7 @@ test('reset password link can be requested', function () {
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
+// 通知URLのトークンとメールアドレスを使って再設定画面を開けることを保証する
 test('reset password screen can be rendered', function () {
     Notification::fake();
 
@@ -59,6 +63,7 @@ test('reset password screen can be rendered', function () {
     );
 });
 
+// 使用済みトークンを削除し、同じ再設定リンクを再利用できないことまで保証する
 test('password can be reset with valid token', function () {
     Notification::fake();
 
@@ -104,6 +109,7 @@ test('password can be reset with valid token', function () {
     );
 });
 
+// 未登録メールにも同じ成功応答を返し、アカウント列挙を防ぐ
 test('unknown email receives the same password reset response', function () {
     Notification::fake();
 
@@ -119,6 +125,7 @@ test('unknown email receives the same password reset response', function () {
     Notification::assertNothingSent();
 });
 
+// 通知処理へ渡す前に、サーバー側で有効なメール形式だけを受け付ける
 test('password reset link request rejects invalid email format', function () {
     $this->postJson(route('password.email'), [
         'email' => 'aaa@aaa',
@@ -131,6 +138,7 @@ test('password reset link request rejects invalid email format', function () {
         );
 });
 
+// フロント側の制限を回避したメールアドレスも150文字の上限で拒否する
 test('password reset link request rejects email exceeding maximum length', function () {
     $overLimitEmail = str_repeat('a', 63)
         .'@'
@@ -148,6 +156,7 @@ test('password reset link request rejects email exceeding maximum length', funct
         ->assertJsonValidationErrors('email');
 });
 
+// 確認用パスワードの不一致を専用キーで返し、対応する入力欄へ表示できるようにする
 test('password reset returns confirmation error', function () {
     Notification::fake();
 
@@ -177,6 +186,7 @@ test('password reset returns confirmation error', function () {
     );
 });
 
+// 無効なトークンではパスワードを変更せず、画面上部へ表示する専用エラーを返す
 test('invalid reset token is returned as token error', function () {
     $user = User::factory()->create();
 

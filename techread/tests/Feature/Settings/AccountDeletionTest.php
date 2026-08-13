@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 
+// 退会時はユーザー固有データと再設定トークンを消し、共有記事データは保持する
 test('user can delete their account', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
@@ -43,6 +44,7 @@ test('user can delete their account', function () {
     $this->assertGuest();
 });
 
+// 誤操作やセッションの不正利用による退会を、現在のパスワード確認で防ぐ
 test('correct password must be provided to delete account', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
@@ -63,6 +65,7 @@ test('correct password must be provided to delete account', function () {
     $this->assertAuthenticatedAs($user);
 });
 
+// パスワードを省略したリクエストでもアカウントを削除できないことを保証する
 test('password is required to delete account', function () {
     $user = User::factory()->create();
 
@@ -74,6 +77,7 @@ test('password is required to delete account', function () {
     $this->assertModelExists($user);
 });
 
+// 未認証ユーザーが任意のアカウント削除処理へ到達できないことを保証する
 test('guest cannot delete account', function () {
     $this->deleteJson(
         route('api.user.destroy'),
@@ -83,6 +87,7 @@ test('guest cannot delete account', function () {
     )->assertUnauthorized();
 });
 
+// パスワード総当たりを抑止し、制限到達後もユーザーと認証状態を保持する
 test('account deletion attempts are rate limited', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),

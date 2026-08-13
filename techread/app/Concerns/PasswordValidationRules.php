@@ -8,7 +8,7 @@ use Illuminate\Validation\Rules\Password;
 trait PasswordValidationRules
 {
     /**
-     * Get the validation rules used to validate passwords.
+     * 新しいパスワードを検証する共通ルールを返す。
      *
      * @return array<int, Password|ValidationRule|array<mixed>|string>
      */
@@ -18,7 +18,7 @@ trait PasswordValidationRules
     }
 
     /**
-     * Get the validation rules used to validate the current password.
+     * ログインユーザーの現在のパスワードを検証する共通ルールを返す。
      *
      * @return array<int, Password|ValidationRule|array<mixed>|string>
      */

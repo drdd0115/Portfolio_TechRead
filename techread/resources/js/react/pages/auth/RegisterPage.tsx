@@ -12,6 +12,9 @@ const REGISTER_ERROR_IDS = {
     passwordConfirmation: "register-password-confirmation-error",
 } as const;
 
+/**
+ * ユーザー情報を登録し、登録後の記事一覧への遷移までを扱う画面。
+ */
 export default function RegisterPage() {
     const registerMutation = useRegisterMutation();
 

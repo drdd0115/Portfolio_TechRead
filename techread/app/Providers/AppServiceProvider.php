@@ -60,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
             $identifier = $request->user()?->getAuthIdentifier()
                 ?? $request->ip();
 
+            // パスワードの総当たりによる不正なアカウント削除を抑止する
             return Limit::perMinute(5)
                 ->by('account-deletion:'.$identifier);
         });

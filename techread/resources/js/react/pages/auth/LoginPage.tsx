@@ -11,6 +11,11 @@ const LOGIN_ERROR_IDS = {
     credentials: "login-credentials-error",
 } as const;
 
+/**
+ * メールアドレスとパスワードでログインする画面。
+ *
+ * 認証情報の不一致はcredentialsエラーとしてパスワード欄の下へ表示する。
+ */
 export default function LoginPage() {
     const loginMutation = useLoginMutation();
     const [email, setEmail] = useState("");

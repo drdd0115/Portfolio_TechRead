@@ -7,7 +7,7 @@ import ScreenErrorAlert from "./ScreenErrorAlert";
 
 const menuItems = [
     { icon: FileText, label: "記事一覧", path: "/articles", enabled: true },
-    // MVPでは未実装のため、導線だけ残して押せない状態にする
+    // 後続工程で追加する機能は導線だけ残し、誤操作を防ぐため押せない状態にする
     { icon: Bookmark, label: "ブックマーク", path: "/bookmarks", enabled: false },
     { icon: CheckSquare, label: "意思決定済み", path: "/decisions", enabled: false },
     { icon: Settings, label: "設定", path: "/settings/profile", enabled: true },

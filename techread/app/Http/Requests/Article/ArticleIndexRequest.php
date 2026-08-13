@@ -48,6 +48,9 @@ class ArticleIndexRequest extends FormRequest
         ];
     }
 
+    /**
+     * 前後の空白によって意図した記事を検索できなくなることを防ぐ。
+     */
     protected function prepareForValidation(): void
     {
         $keyword = $this->input('keyword');

@@ -33,7 +33,7 @@ use Laravel\Fortify\Http\Requests\SendPasswordResetLinkRequest as FortifySendPas
 class FortifyServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Fortifyの標準処理をReact向けのRequest・Action・Responseへ差し替える。
      */
     public function register(): void
     {
@@ -49,7 +49,7 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Fortifyで使用するAction・画面・レート制限を設定する。
      */
     public function boot(): void
     {
@@ -59,7 +59,7 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure Fortify actions.
+     * ユーザー情報を変更するFortify Actionを設定する。
      */
     private function configureActions(): void
     {
@@ -70,7 +70,7 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure Fortify views.
+     * Fortifyの画面ルートからReact共通Viewを返すよう設定する。
      */
     private function configureViews(): void
     {
@@ -82,7 +82,7 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure rate limiting.
+     * メールアドレスとIPアドレスの組み合わせでログイン試行を制限する。
      */
     private function configureRateLimiting(): void
     {

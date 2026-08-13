@@ -9,6 +9,9 @@ const DELETE_ACCOUNT_IDS = {
     passwordError: "delete-account-password-error",
 } as const;
 
+/**
+ * 現在のパスワードを確認してから、取り消せないアカウント削除を実行する。
+ */
 export default function DeleteAccountSection() {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const deleteAccountMutation = useDeleteAccountMutation();

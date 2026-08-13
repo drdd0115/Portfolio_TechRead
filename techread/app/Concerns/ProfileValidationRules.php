@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 trait ProfileValidationRules
 {
     /**
-     * Get the validation rules used to validate user profiles.
+     * プロフィール情報を検証する共通ルールを返す。
      *
      * @return array<string, array<int, ValidationRule|array<mixed>|string>>
      */
@@ -22,7 +22,7 @@ trait ProfileValidationRules
     }
 
     /**
-     * Get the validation rules used to validate user names.
+     * ユーザー名を検証する共通ルールを返す。
      *
      * @return array<int, ValidationRule|array<mixed>|string>
      */
@@ -32,7 +32,9 @@ trait ProfileValidationRules
     }
 
     /**
-     * Get the validation rules used to validate user emails.
+     * メールアドレスを検証する共通ルールを返す。
+     *
+     * 更新時はログインユーザー自身を一意性検証の対象から除外する。
      *
      * @return array<int, ValidationRule|array<mixed>|string>
      */

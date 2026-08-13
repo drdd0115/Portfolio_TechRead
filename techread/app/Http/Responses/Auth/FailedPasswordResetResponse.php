@@ -13,6 +13,8 @@ class FailedPasswordResetResponse implements FailedPasswordResetResponseContract
     /**
      * 無効な再設定情報をトークンエラーとして返す。
      *
+     * React側で再設定リンク自体の問題として画面上部へ表示できるよう、tokenキーへ統一する。
+     *
      * @param  Request  $request
      */
     public function toResponse($request): Response

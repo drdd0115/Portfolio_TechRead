@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
+// 現在のパスワードを確認できたユーザーだけが認証情報を更新できることを保証する
 test('password can be updated', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
@@ -27,6 +28,7 @@ test('password can be updated', function () {
     )->toBeTrue();
 });
 
+// 現在のパスワードが誤っている場合は、保存済みハッシュを変更しない
 test('current password must be correct', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
@@ -50,6 +52,7 @@ test('current password must be correct', function () {
         ->toBe($originalPassword);
 });
 
+// 入力ミスによって意図しないパスワードへ変更されることを防ぐ
 test('password confirmation must match', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
@@ -68,6 +71,7 @@ test('password confirmation must match', function () {
         ->assertJsonValidationErrors('password_confirmation');
 });
 
+// 認証画面間で統一した20文字の上限を、サーバー側でも保証する
 test('password cannot exceed twenty characters', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
@@ -86,6 +90,7 @@ test('password cannot exceed twenty characters', function () {
         ->assertJsonValidationErrors('password');
 });
 
+// 未認証ユーザーがパスワード更新処理へ到達できないことを保証する
 test('guest cannot update password', function () {
     $this->putJson(
         route('user-password.update'),

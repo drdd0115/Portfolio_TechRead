@@ -14,6 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class AuthenticatedUserResource extends JsonResource
 {
     /**
+     * 設定画面で必要な公開可能項目だけを返却する。
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

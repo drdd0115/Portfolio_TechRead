@@ -13,12 +13,12 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * Factory内で再利用するパスワードハッシュ。
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * ユーザーの既定テストデータを定義する。
      *
      * @return array<string, mixed>
      */
@@ -34,7 +34,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * メール未確認状態のユーザーを生成する。
      */
     public function unverified(): static
     {

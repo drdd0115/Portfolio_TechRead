@@ -492,6 +492,7 @@ it('filters articles by published date range', function () {
         ->not->toContain($beforeRange->id, $afterRange->id);
 });
 
+// 開始日だけでも検索でき、指定日の0時を境界に含むことを保証する
 it('filters articles from published date', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -513,6 +514,7 @@ it('filters articles from published date', function () {
         ->assertJsonPath('data.0.id', $matched->id);
 });
 
+// 終了日だけでも検索でき、指定日の終端までを対象に含むことを保証する
 it('filters articles until published date', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -534,6 +536,7 @@ it('filters articles until published date', function () {
         ->assertJsonPath('data.0.id', $matched->id);
 });
 
+// 開始日より前の終了日を拒否し、利用者に矛盾した検索結果を返さないようにする
 it('rejects reversed published date range', function () {
     $user = User::factory()->create();
 
@@ -546,6 +549,7 @@ it('rejects reversed published date range', function () {
         ->assertJsonValidationErrors('published_to');
 });
 
+// APIで解釈が分かれないよう、公開日はISO形式の日付だけを受け付ける
 it('rejects invalid published date format', function () {
     $user = User::factory()->create();
 
@@ -555,6 +559,7 @@ it('rejects invalid published date format', function () {
         ->assertJsonValidationErrors('published_from');
 });
 
+// 複数条件をAND検索し、どちらか一方だけを満たす記事が混ざらないことを保証する
 it('filters articles by status and published date', function () {
     $user = User::factory()->create();
     $source = ArticleSource::factory()->create();
@@ -619,6 +624,7 @@ it('excludes articles without published date from date filter', function () {
         ->assertJsonCount(0, 'data');
 });
 
+// 取得対象にならない未来日を開始日に指定できない仕様を保証する
 it('rejects future published from date', function () {
     $user = User::factory()->create();
     $tomorrow = now()->addDay()->toDateString();
@@ -629,6 +635,7 @@ it('rejects future published from date', function () {
         ->assertJsonValidationErrors('published_from');
 });
 
+// 取得対象にならない未来日を終了日に指定できない仕様を保証する
 it('rejects future published to date', function () {
     $user = User::factory()->create();
     $tomorrow = now()->addDay()->toDateString();

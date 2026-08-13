@@ -9,6 +9,11 @@ const FORGOT_PASSWORD_ERROR_IDS = {
     email: "forgot-password-email-error",
 } as const;
 
+/**
+ * パスワード再設定リンクの送信を申請する画面。
+ *
+ * 登録状況を推測されないよう、Laravelから返る共通結果だけを表示する。
+ */
 export default function ForgotPasswordPage() {
     const forgotPasswordMutation = useForgotPasswordMutation();
 

@@ -101,6 +101,9 @@ class ListArticlesAction
         });
     }
 
+    /**
+     * LIKE検索の特殊文字を、通常の検索文字として扱える形式へ変換する。
+     */
     private function escapeLike(string $value): string
     {
         return str_replace(
@@ -134,6 +137,7 @@ class ListArticlesAction
         }
 
         if (! empty($filters['published_to'])) {
+            // 時刻精度に依存せず終了日全体を含めるため、翌日の開始時刻を排他的な上限にする
             $publishedToExclusive = CarbonImmutable::createFromFormat(
                 'Y-m-d',
                 $filters['published_to'],

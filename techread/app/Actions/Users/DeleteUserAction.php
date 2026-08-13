@@ -10,6 +10,8 @@ class DeleteUserAction
 {
     /**
      * ユーザーとユーザー固有の関連データを削除する。
+     *
+     * 再設定トークンだけが残らないよう、ユーザー削除と同じトランザクションで処理する。
      */
     public function execute(User $user): void
     {

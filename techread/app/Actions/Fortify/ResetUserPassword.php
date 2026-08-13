@@ -12,7 +12,7 @@ class ResetUserPassword implements ResetsUserPasswords
     use PasswordValidationRules;
 
     /**
-     * Validate and reset the user's forgotten password.
+     * 再設定用の入力を検証し、ユーザーのパスワードを更新する。
      *
      * @param  array<string, string>  $input
      */
@@ -23,6 +23,7 @@ class ResetUserPassword implements ResetsUserPasswords
             'password_confirmation' => $this->passwordConfirmationRules(),
         ])->validate();
 
+        // Fortifyが特定したユーザーへ、検証済みのパスワードだけを設定する
         $user->forceFill([
             'password' => $input['password'],
         ])->save();

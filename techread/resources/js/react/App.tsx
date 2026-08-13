@@ -23,7 +23,7 @@ export default function App() {
                 <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
                 <Route path="/user/confirm-password" element={<ConfirmPasswordPage />} />
 
-                {/* ルートアクセス時はMVPのメイン画面である記事一覧へ誘導する */}
+                {/* ルートアクセス時は主要画面である記事一覧へ誘導する */}
                 <Route path="/" element={<Navigate to="/articles" replace />} />
 
                 <Route path="/articles"
