@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\ArticleFetchController;
+use App\Http\Controllers\Api\AuthenticatedUserController;
+use App\Http\Controllers\Api\AuthenticatedUserDeletionController;
 use App\Http\Controllers\Api\CategoryController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,10 +12,16 @@ Route::middleware(['auth'])->group(function () {
     Route::view('/', 'app')->name('home');
     Route::view('/articles', 'app')->name('articles.index');
     Route::view('/articles/{article}', 'app')->name('article.show');
-    Route::view('dashboard', 'dashboard')->name('dashboard');
 });
 
 Route::middleware(['auth'])->prefix('api')->group(function () {
+    Route::get('/user', AuthenticatedUserController::class)
+        ->name('api.user.show');
+
+    Route::delete('/user', AuthenticatedUserDeletionController::class)
+        ->middleware('throttle:account-deletion')
+        ->name('api.user.destroy');
+
     Route::get('/articles', [ArticleController::class, 'index'])
         ->name('api.articles.index');
 

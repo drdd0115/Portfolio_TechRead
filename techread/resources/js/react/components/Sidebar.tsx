@@ -1,12 +1,16 @@
 import { Bookmark, CheckSquare, FileText, LogOut, Settings, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { useLogoutMutation } from "../features/auth/hooks/useLogoutMutation";
+import { resolveLogoutError } from "../features/auth/resolveAuthError";
+import ScreenErrorAlert from "./ScreenErrorAlert";
 
 const menuItems = [
     { icon: FileText, label: "記事一覧", path: "/articles", enabled: true },
     // MVPでは未実装のため、導線だけ残して押せない状態にする
     { icon: Bookmark, label: "ブックマーク", path: "/bookmarks", enabled: false },
     { icon: CheckSquare, label: "意思決定済み", path: "/decisions", enabled: false },
-    { icon: Settings, label: "設定", path: "/settings", enabled: false },
+    { icon: Settings, label: "設定", path: "/settings/profile", enabled: true },
 ];
 
 type SidebarProps = {
@@ -21,9 +25,24 @@ type SidebarProps = {
  */
 export default function Sidebar({ isMobileMenuOpen, onCloseMobileMenu }: SidebarProps) {
     const location = useLocation();
+    const logoutMutation = useLogoutMutation();
+    const [logoutError, setLogoutError] = useState<string | null>(null);
+
+    const handleLogout = (): void => {
+        setLogoutError(null);
+
+        logoutMutation.mutate(undefined, {
+            onSuccess: () => { window.location.assign("/login"); },
+            onError: (error: unknown) => { setLogoutError(resolveLogoutError(error)); },
+        });
+    };
 
     return (
         <>
+            {logoutError && (
+                <ScreenErrorAlert id="logout-error" message={logoutError} />
+            )}
+
             {isMobileMenuOpen && (
                 // 背景クリックでもモバイルメニューを閉じられるようにする
                 <button type="button"
@@ -53,7 +72,8 @@ export default function Sidebar({ isMobileMenuOpen, onCloseMobileMenu }: Sidebar
                 <nav className="flex-1 p-4">
                     <ul className="space-y-1">
                         {menuItems.map((item) => {
-                            const isActive = location.pathname === item.path;
+                            const isActive = location.pathname === item.path ||
+                                (item.path.startsWith("/settings") && location.pathname.startsWith("/settings"));
                             const Icon = item.icon;
 
                             if (!item.enabled) {
@@ -87,13 +107,19 @@ export default function Sidebar({ isMobileMenuOpen, onCloseMobileMenu }: Sidebar
                 </nav>
 
                 <div className="border-t border-[#E5E7EB] p-4">
-                    <form method="POST" action="/logout">
-                        <input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") ?? ""} />
-                        <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-[#6E6E73] transition-colors hover:bg-[#F5F5F7] hover:text-[#1D1D1F]">
-                            <LogOut className="h-5 w-5" />
-                            <span>ログアウト</span>
-                        </button>
-                    </form>
+
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={logoutMutation.isPending}
+                        aria-busy={logoutMutation.isPending}
+                        aria-describedby={logoutError ? "logout-error" : undefined}
+                        className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-[#6E6E73] transition-colors hover:bg-[#F5F5F7] hover:text-[#1D1D1F] disabled:cursor-not-allowed disabled:opacity-60">
+                        <LogOut className="h-5 w-5" aria-hidden="true" />
+                        <span>
+                            {logoutMutation.isPending ? "ログアウト中..." : "ログアウト"}
+                        </span>
+                    </button>
                 </div>
             </aside>
         </>

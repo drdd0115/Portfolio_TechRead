@@ -8,7 +8,7 @@ export const articleStatusLabels: Record<ArticleStatus, string> = {
     rejected: "却下",
 };
 
-// 詳細画面のステータス選択肢。空文字は将来の一覧絞り込み用に残している
+// 詳細画面と一覧絞り込みで共通利用するステータス選択肢
 export const articleStatusOptions: Array<{
     value: ArticleStatus | "";
     label: string;

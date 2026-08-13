@@ -8,10 +8,6 @@ use App\Models\UserArticle;
 
 class UpdateArticleUserStateAction
 {
-    public function __construct()
-    {
-    }
-
     /**
      * ログインユーザーの記事状態を更新する。
      *

@@ -1,4 +1,4 @@
-import { Calendar, Filter, RefreshCw, Search } from "lucide-react";
+import { Filter, RefreshCw, Search } from "lucide-react";
 import ArticleCard from "../features/articles/components/ArticleCard";
 import { useArticleListSearchParams } from "../features/articles/hooks/useArticleListSearchParams";
 import { useArticlesQuery } from "../features/articles/hooks/useArticlesQuery";
@@ -11,6 +11,8 @@ import { useStartArticleFetchMutation } from "../features/articles/hooks/useStar
 import { useArticleFetchRunQuery } from "../features/articles/hooks/useArticleFetchRunQuery";
 import { useActiveArticleFetchRunQuery } from "../features/articles/hooks/useActiveArticleFetchRunQuery";
 import type { ArticleFetchStatus } from "../services/articleFetchApi";
+import ArticleStatusFilter from "../features/articles/components/ArticleStatusFilter";
+import ArticlePublishedDateFilter from "../features/articles/components/ArticlePublishedDateFilter";
 
 type ArticleFetchButtonState = {
     label: string;
@@ -231,6 +233,15 @@ export default function ArticleListPage() {
         });
     };
 
+    const hasArticleFilters = Boolean(
+        queryParams.keyword ||
+        queryParams.category_id ||
+        queryParams.status ||
+        queryParams.published_from ||
+        queryParams.published_to
+    );
+
+
     if (isLoading) {
         return (
             <div className="px-4 py-5 md:px-8 md:py-8">
@@ -294,12 +305,7 @@ export default function ArticleListPage() {
                             </button>
                         </form>
 
-                        <div className="flex items-center gap-3 rounded-lg border border-[#D2D2D7] bg-white p-4">
-                            <Calendar className="h-5 w-5 shrink-0 text-[#6E6E73]" />
-                            <p className="text-base leading-7 text-[#6E6E73]">
-                                日付絞り込みはMVP後に追加予定です。
-                            </p>
-                        </div>
+                        <ArticlePublishedDateFilter from={form.publishedFromInput} to={form.publishedToInput} onApply={actions.applyPublishedDateRange} />
                     </div>
 
                     <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-2">
@@ -331,6 +337,10 @@ export default function ArticleListPage() {
                                 {category.name}
                             </button>
                         ))}
+                    </div>
+
+                    <div className="mb-5">
+                        <ArticleStatusFilter value={form.statusInput} onChange={(status) => actions.applyStatus(status)} />
                     </div>
 
                     {/* メッセージ領域の高さを確保し、表示・非表示時のレイアウトずれを抑える */}
@@ -377,11 +387,13 @@ export default function ArticleListPage() {
                             ))}
                         </div>
                     ) : (
-                            <div className="rounded-lg border border-[#E5E5E7] bg-white py-16 text-center">
-                                <p className="text-sm text-[#6E6E73]">
-                                    記事が見つかりませんでした。記事更新を実行してください。
-                                </p>
-                            </div>
+                        <div className="rounded-lg border border-[#E5E5E7] bg-white py-16 text-center">
+                            <p className="text-sm text-[#6E6E73]">
+                                {hasArticleFilters
+                                    ? "条件に一致する記事が見つかりませんでした。"
+                                    : "記事がまだ登録されていません。記事更新を実行してください。"}
+                            </p>
+                        </div>
                     )}
 
                     {data && data.meta.total > 0 && (

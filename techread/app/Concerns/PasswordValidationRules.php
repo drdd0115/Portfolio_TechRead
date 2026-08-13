@@ -14,7 +14,7 @@ trait PasswordValidationRules
      */
     protected function passwordRules(): array
     {
-        return ['required', 'string', Password::default(), 'confirmed'];
+        return ['required', 'string', 'max:20', Password::default()];
     }
 
     /**
@@ -24,6 +24,21 @@ trait PasswordValidationRules
      */
     protected function currentPasswordRules(): array
     {
-        return ['required', 'string', 'current_password'];
+        return ['required', 'string', 'max:20', 'current_password'];
+    }
+
+    /**
+     * 確認用パスワードの入力形式と一致を検証するルールを返す。
+     *
+     * @return array<int, ValidationRule|array<mixed>|string>
+     */
+    protected function passwordConfirmationRules(): array
+    {
+        return [
+            'required',
+            'string',
+            'max:20',
+            'same:password',
+        ];
     }
 }

@@ -33,6 +33,17 @@ class ArticleIndexRequest extends FormRequest
                 'nullable',
                 Rule::in(['unselected', 'accepted', 'pending', 'rejected']),
             ],
+            'published_from' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'before_or_equal:today',
+            ],
+            'published_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after_or_equal:published_from',
+                'before_or_equal:today',
+            ],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

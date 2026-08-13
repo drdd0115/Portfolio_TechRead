@@ -450,3 +450,191 @@ it('trims surrounding spaces from keyword', function () {
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $matched->id);
 });
+
+// 公開日の開始・終了境界を含み、範囲外の記事が混ざる回帰を防ぐ
+it('filters articles by published date range', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $beforeRange = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-22 23:59:59+09:00',
+    ]);
+
+    $startBoundary = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-23 00:00:00+09:00',
+    ]);
+
+    $endBoundary = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-29 23:59:59+09:00',
+    ]);
+
+    $afterRange = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-30 00:00:00+09:00',
+    ]);
+
+    $response = $this->actingAs($user)
+        ->getJson(
+            '/api/articles?published_from=2026-07-23'
+                .'&published_to=2026-07-29'
+        )
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+
+    $articleIds = collect($response->json('data'))
+        ->pluck('id');
+
+    expect($articleIds)
+        ->toContain($startBoundary->id, $endBoundary->id)
+        ->not->toContain($beforeRange->id, $afterRange->id);
+});
+
+it('filters articles from published date', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-23 00:00:00+09:00',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-22 23:59:59+09:00',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson('/api/articles?published_from=2026-07-23')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+it('filters articles until published date', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-29 23:59:59+09:00',
+    ]);
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-30 00:00:00+09:00',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson('/api/articles?published_to=2026-07-29')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+it('rejects reversed published date range', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->getJson(
+            '/api/articles?published_from=2026-07-29'
+                .'&published_to=2026-07-23'
+        )
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('published_to');
+});
+
+it('rejects invalid published date format', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->getJson('/api/articles?published_from=2026/07/23')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('published_from');
+});
+
+it('filters articles by status and published date', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    $matched = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-25 12:00:00+09:00',
+    ]);
+
+    $wrongStatus = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-25 12:00:00+09:00',
+    ]);
+
+    $outsideRange = Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => '2026-07-01 12:00:00+09:00',
+    ]);
+
+    UserArticle::factory()->create([
+        'user_id' => $user->id,
+        'article_id' => $matched->id,
+        'status' => 'accepted',
+    ]);
+
+    UserArticle::factory()->create([
+        'user_id' => $user->id,
+        'article_id' => $wrongStatus->id,
+        'status' => 'pending',
+    ]);
+
+    UserArticle::factory()->create([
+        'user_id' => $user->id,
+        'article_id' => $outsideRange->id,
+        'status' => 'accepted',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(
+            '/api/articles?status=accepted'
+                .'&published_from=2026-07-23'
+                .'&published_to=2026-07-29'
+        )
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matched->id);
+});
+
+// 公開日が不明な記事を日付検索へ混ぜない仕様を保証する
+it('excludes articles without published date from date filter', function () {
+    $user = User::factory()->create();
+    $source = ArticleSource::factory()->create();
+
+    Article::factory()->create([
+        'source_id' => $source->id,
+        'published_at' => null,
+    ]);
+
+    $this->actingAs($user)
+        ->getJson('/api/articles?published_from=2026-07-23')
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+});
+
+it('rejects future published from date', function () {
+    $user = User::factory()->create();
+    $tomorrow = now()->addDay()->toDateString();
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?published_from={$tomorrow}")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('published_from');
+});
+
+it('rejects future published to date', function () {
+    $user = User::factory()->create();
+    $tomorrow = now()->addDay()->toDateString();
+
+    $this->actingAs($user)
+        ->getJson("/api/articles?published_to={$tomorrow}")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('published_to');
+});

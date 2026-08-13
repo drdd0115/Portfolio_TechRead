@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { ArticleListParams, ArticleStatus } from "../../../services/articleApi";
+import type { PublishedDateRange } from "../types";
+
 
 /**
  * 記事一覧の検索条件をURLクエリとフォーム状態に分けて管理する。
@@ -15,11 +17,36 @@ export function useArticleListSearchParams() {
     const categoryId = searchParams.get("category_id") ?? "";
     const status = (searchParams.get("status") ?? "") as ArticleStatus | "";
     const page = Number(searchParams.get("page") ?? "1");
+    const publishedFrom = searchParams.get("published_from") ?? "";
+    const publishedTo = searchParams.get("published_to") ?? "";
 
     // 入力途中の値はURLへ即反映せず、検索実行時に確定させる
     const [keywordInput, setKeywordInput] = useState(keyword);
     const [categoryIdInput, setCategoryIdInput] = useState(categoryId);
     const [statusInput, setStatusInput] = useState<ArticleStatus | "">(status);
+    const [publishedFromInput, setPublishedFromInput] = useState(publishedFrom);
+    const [publishedToInput, setPublishedToInput] = useState(publishedTo);
+
+    // ブラウザの戻る・進むでURLが変わった場合も入力値を同期する
+    useEffect(() => {
+        setKeywordInput(keyword);
+    }, [keyword]);
+
+    useEffect(() => {
+        setCategoryIdInput(categoryId);
+    }, [categoryId]);
+
+    useEffect(() => {
+        setStatusInput(status);
+    }, [status]);
+
+    useEffect(() => {
+        setPublishedFromInput(publishedFrom);
+    }, [publishedFrom]);
+
+    useEffect(() => {
+        setPublishedToInput(publishedTo);
+    }, [publishedTo]);
 
     // React QueryのqueryKeyに使うため、検索条件オブジェクトを安定化する
     const queryParams: ArticleListParams = useMemo(
@@ -27,9 +54,11 @@ export function useArticleListSearchParams() {
             keyword: keyword || undefined,
             category_id: categoryId || undefined,
             status: status || undefined,
+            published_from: publishedFrom || undefined,
+            published_to: publishedTo || undefined,
             page,
         }),
-        [keyword, categoryId, status, page]
+        [keyword, categoryId, status, publishedFrom, publishedTo, page]
     );
 
     function applySearch() {
@@ -78,6 +107,48 @@ export function useArticleListSearchParams() {
         });
     }
 
+    function applyStatus(nextStatus: ArticleStatus | "") {
+        setStatusInput(nextStatus);
+
+        setSearchParams((params) => {
+            const next = new URLSearchParams(params);
+
+            if (nextStatus) {
+                next.set("status", nextStatus);
+            } else {
+                next.delete("status");
+            }
+
+            next.set("page", "1");
+
+            return next;
+        });
+    }
+
+    function applyPublishedDateRange(range: PublishedDateRange) {
+        setPublishedFromInput(range.from);
+        setPublishedToInput(range.to);
+
+        setSearchParams((params) => {
+            const next = new URLSearchParams(params);
+
+            if (range.from) {
+                next.set("published_from", range.from);
+            } else {
+                next.delete("published_from");
+            }
+
+            if (range.to) {
+                next.set("published_to", range.to)
+            } else {
+                next.delete("published_to");
+            }
+
+            next.set("page", "1");
+            return next;
+        });
+    }
+
     function movePage(nextPage: number) {
         // ページ移動は検索条件を維持したままpageだけを差し替える
         setSearchParams((params) => {
@@ -96,11 +167,15 @@ export function useArticleListSearchParams() {
             setCategoryIdInput,
             statusInput,
             setStatusInput,
+            publishedFromInput,
+            publishedToInput,
         },
         actions: {
             applySearch,
             movePage,
             applyCategory,
+            applyStatus,
+            applyPublishedDateRange,
         },
     };
 }

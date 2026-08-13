@@ -18,7 +18,7 @@
     ])
 </head>
 <body>
-    {{-- 認証後のMVP画面はReact側で描画する --}}
+    {{-- Reactアプリのマウント先 --}}
     <div id="app"></div>
 </body>
 </html>

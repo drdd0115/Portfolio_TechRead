@@ -55,6 +55,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)
                 ->by('article-fetch-status:'.$identifier);
         });
+
+        RateLimiter::for('account-deletion', function (Request $request) {
+            $identifier = $request->user()?->getAuthIdentifier()
+                ?? $request->ip();
+
+            return Limit::perMinute(5)
+                ->by('account-deletion:'.$identifier);
+        });
     }
 
     protected function configureDefaults(): void

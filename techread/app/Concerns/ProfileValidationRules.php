@@ -41,8 +41,8 @@ trait ProfileValidationRules
         return [
             'required',
             'string',
-            'email',
-            'max:255',
+            'email:rfc,strict',
+            'max:150',
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),

@@ -4,14 +4,13 @@ namespace App\Actions\Articles;
 
 use App\Models\Article;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListArticlesAction
 {
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * 検索条件に一致する記事をページ単位で取得する。
@@ -20,7 +19,9 @@ class ListArticlesAction
      *     keyword?: string|null,
      *     category_id?: int|null,
      *     status?: string|null,
-     *     page?: int|null
+     *     page?: int|null,
+     *     published_from?: string|null,
+     *     published_to?: string|null,
      * } $filters
      * @return LengthAwarePaginator<int, Article>
      */
@@ -64,6 +65,8 @@ class ListArticlesAction
             $this->applyStatusFilter($query, $filters['status'], $user);
         }
 
+        $this->applyPublishedDateFilter($query, $filters);
+
         return $query
             ->orderByDesc('published_at')
             ->orderByDesc('id')
@@ -105,5 +108,39 @@ class ListArticlesAction
             ['!!', '!%', '!_'],
             $value
         );
+    }
+
+    /**
+     * 記事の公開日時を指定された日付範囲で絞り込む。
+     *
+     * @param  Builder<Article>  $query
+     * @param array{
+     *     published_from?: string|null,
+     *     published_to?: string|null
+     * } $filters
+     */
+    private function applyPublishedDateFilter(Builder $query, array $filters): void
+    {
+        $timezone = config('app.timezone');
+
+        if (! empty($filters['published_from'])) {
+            $publishedFrom = CarbonImmutable::createFromFormat(
+                'Y-m-d',
+                $filters['published_from'],
+                $timezone
+            )->startOfDay();
+
+            $query->where('published_at', '>=', $publishedFrom);
+        }
+
+        if (! empty($filters['published_to'])) {
+            $publishedToExclusive = CarbonImmutable::createFromFormat(
+                'Y-m-d',
+                $filters['published_to'],
+                $timezone
+            )->addDay()->startOfDay();
+
+            $query->where('published_at', '<', $publishedToExclusive);
+        }
     }
 }

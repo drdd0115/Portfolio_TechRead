@@ -55,6 +55,8 @@ export type ArticleListParams = {
     keyword?: string;
     category_id?: string;
     status?: ArticleStatus | "";
+    published_from?: string;
+    published_to?: string;
     page?: number;
 };
 
